@@ -1,6 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 
-const API_BASE_URL = 'http://127.0.0.1:8000';
+// Force dynamic route
+export const dynamic = 'force-dynamic';
+
+// Используем правильный backend URL для Docker
+const getBackendUrl = () => {
+  // Проверяем, работаем ли мы внутри Docker контейнера
+  // В Docker контейнере используем имя сервиса
+  if (process.env.HOSTNAME || process.env.DOCKER_ENV) {
+    return 'http://backend:8000';
+  }
+  // Для локальной разработки используем localhost
+  return 'http://localhost:8000';
+};
 
 export async function GET(request: NextRequest) {
   try {
@@ -14,28 +27,42 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Получаем все cookies из запроса
-    const cookies = request.headers.get('cookie') || '';
+    const cookieStore = cookies();
+    const sessionToken = cookieStore.get('session_token')?.value;
     
-    const response = await fetch(`${API_BASE_URL}/secure/categories?shop_id=${shopId}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Cookie': cookies,
-      },
-    });
+    if (!sessionToken) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+    
+    const backendUrl = getBackendUrl();
+    console.log('🔧 Categories GET API: Using backend URL:', backendUrl);
+    
+    const response = await fetch(
+      `${backendUrl}/secure/categories?shop_id=${shopId}`,
+      {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${sessionToken}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    );
 
     if (!response.ok) {
-      const errorData = await response.text();
-      console.error('Backend error:', response.status, errorData);
+      const errorText = await response.text();
+      console.error('Backend error:', response.status, errorText);
       return NextResponse.json(
-        { error: 'Failed to fetch categories' },
+        { error: 'Backend error', details: errorText },
         { status: response.status }
       );
     }
 
     const data = await response.json();
     return NextResponse.json(data);
+    
   } catch (error) {
     console.error('Categories API error:', error);
     return NextResponse.json(
@@ -48,28 +75,43 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const cookies = request.headers.get('cookie') || '';
+    const cookieStore = cookies();
+    const sessionToken = cookieStore.get('session_token')?.value;
     
-    const response = await fetch(`${API_BASE_URL}/secure/categories`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Cookie': cookies,
-      },
-      body: JSON.stringify(body),
-    });
+    if (!sessionToken) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+    
+    const backendUrl = getBackendUrl();
+    console.log('🔧 Categories POST API: Using backend URL:', backendUrl);
+    
+    const response = await fetch(
+      `${backendUrl}/secure/categories`,
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${sessionToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      }
+    );
 
     if (!response.ok) {
-      const errorData = await response.text();
-      console.error('Backend error:', response.status, errorData);
+      const errorText = await response.text();
+      console.error('Backend error:', response.status, errorText);
       return NextResponse.json(
-        { error: 'Failed to create category' },
+        { error: 'Backend error', details: errorText },
         { status: response.status }
       );
     }
 
     const data = await response.json();
     return NextResponse.json(data);
+    
   } catch (error) {
     console.error('Categories API error:', error);
     return NextResponse.json(

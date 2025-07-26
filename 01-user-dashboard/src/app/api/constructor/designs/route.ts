@@ -1,79 +1,76 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { API_CONFIG } from '@/lib/config'
 
-/**
- * 🎨 Mock Constructor API Endpoints
- * Временные endpoints для тестирования интеграции конструктора
- * Порт: 3000 (вместо 8001)
- */
+function getBackendUrl() {
+  return API_CONFIG.BASE_URL
+}
 
-// Временное хранилище в памяти
-let designs: any[] = []
-let nextId = 1
-
-// POST /api/constructor/designs - Создать дизайн
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
-    const data = await request.json()
+    const { searchParams } = new URL(request.url)
+    const shopId = searchParams.get('shop_id')
     
-    const design = {
-      id: nextId++,
-      name: data.name || `Design ${Date.now()}`,
-      user_id: data.user_id,
-      telegram_id: data.telegram_id,
-      blocks: data.blocks || [],
-      metadata: data.metadata || {},
-      is_published: data.is_published || false,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
+    if (!shopId) {
+      return NextResponse.json({ error: 'shop_id is required' }, { status: 400 })
     }
+
+    const sessionToken = request.cookies.get('session_token')?.value
     
-    designs.push(design)
-    
-    console.log('🎨 Design created via Mock API:', {
-      id: design.id,
-      name: design.name,
-      blocks_count: design.blocks.length,
-      telegram_id: design.telegram_id
+    if (!sessionToken) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const backendUrl = getBackendUrl();
+    const response = await fetch(`${backendUrl}/secure/constructor/designs?shop_id=${shopId}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${sessionToken}`,
+        'Content-Type': 'application/json',
+      },
     })
-    
-    return NextResponse.json({
-      design_id: design.id,
-      message: "Дизайн успешно сохранен через Mock API",
-      status: "success",
-      blocks_count: design.blocks.length,
-      api_type: "mock"
-    })
+
+    if (!response.ok) {
+      throw new Error(`Backend responded with status ${response.status}`)
+    }
+
+    const data = await response.json()
+    return NextResponse.json(data)
     
   } catch (error) {
-    console.error('❌ Mock API Error:', error)
-    return NextResponse.json(
-      { error: "Ошибка создания дизайна", details: String(error) },
-      { status: 400 }
-    )
+    console.error('Error in /api/constructor/designs:', error)
+    return NextResponse.json({ error: 'Failed to fetch designs' }, { status: 500 })
   }
 }
 
-// GET /api/constructor/designs - Получить все дизайны  
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url)
-  const telegram_id = searchParams.get('telegram_id')
-  
-  if (telegram_id) {
-    // Фильтруем по пользователю
-    const userDesigns = designs.filter(d => d.telegram_id === telegram_id)
+export async function POST(request: NextRequest) {
+  try {
+    const sessionToken = request.cookies.get('session_token')?.value
     
-    return NextResponse.json({
-      telegram_id,
-      count: userDesigns.length,
-      designs: userDesigns,
-      api_type: "mock"
+    if (!sessionToken) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const body = await request.json()
+    
+    const backendUrl = getBackendUrl();
+    const response = await fetch(`${backendUrl}/secure/constructor/designs`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${sessionToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
     })
+
+    if (!response.ok) {
+      throw new Error(`Backend responded with status ${response.status}`)
+    }
+
+    const data = await response.json()
+    return NextResponse.json(data)
+    
+  } catch (error) {
+    console.error('Error in POST /api/constructor/designs:', error)
+    return NextResponse.json({ error: 'Failed to create design' }, { status: 500 })
   }
-  
-  // Возвращаем все дизайны
-  return NextResponse.json({
-    total_designs: designs.length,
-    designs: designs,
-    api_type: "mock"
-  })
 } 

@@ -1,9 +1,10 @@
 import axios from 'axios';
 import type { User, TelegramProfile } from '@/types';
+import { API_CONFIG } from './config';
 
 // Создаем инстанс axios с базовыми настройками
 const api = axios.create({
-  baseURL: '', // Используем относительные пути для Next.js API роутов
+  baseURL: API_CONFIG.BASE_URL, // Используем backend сервер на порту 8000
   withCredentials: true, // Важно для работы с сессиями
   headers: {
     'Content-Type': 'application/json',
@@ -126,18 +127,40 @@ export interface Order {
 
 export const authApi = {
   getCurrentUser: async (): Promise<User> => {
-    const response = await api.get('/api/auth/me');
-    return response.data;
+    const response = await fetch('/api/auth/me', {
+      credentials: 'include',
+    });
+    
+    if (!response.ok) {
+      throw new Error(`API Error: ${response.status}`);
+    }
+    
+    return response.json();
   },
 
   getTelegramProfile: async (): Promise<TelegramProfile> => {
-    const response = await api.get('/api/auth/telegram-profile');
-    return response.data;
+    const response = await fetch('/api/auth/telegram-profile', {
+      credentials: 'include',
+    });
+    
+    if (!response.ok) {
+      throw new Error(`API Error: ${response.status}`);
+    }
+    
+    return response.json();
   },
 
   logout: async (): Promise<void> => {
-    const response = await api.post('/api/auth/logout');
-    return response.data;
+    const response = await fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'include',
+    });
+    
+    if (!response.ok) {
+      throw new Error(`API Error: ${response.status}`);
+    }
+    
+    return response.json();
   }
 };
 
@@ -145,9 +168,9 @@ export const authApi = {
 export const apiClient = {
   // Данные пользователя
   auth: {
-    me: () => api.get<User>('/auth/me'),
-    logout: () => api.post('/auth/logout'),
-    telegramProfile: () => api.get('/auth/telegram-profile'),
+    me: () => fetch('/api/auth/me', { credentials: 'include' }).then(r => r.json()),
+    logout: () => fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).then(r => r.json()),
+    telegramProfile: () => fetch('/api/auth/telegram-profile', { credentials: 'include' }).then(r => r.json()),
   },
 
   // Профиль и настройки пользователя
@@ -239,4 +262,50 @@ export const apiClient = {
 export const shopsApi = apiClient.shops;
 export const teleShopAPI = apiClient;
 
-export default apiClient; 
+export const adminApi = {
+  // Админская авторизация
+  login: async (login: string, password: string): Promise<{
+    success: boolean;
+    admin_token: string;
+    login: string;
+    message: string;
+    expires_in: number;
+    profile_type: string;
+  }> => {
+    const response = await api.post('/auth/admin-login', {
+      login,
+      password
+    });
+    return response.data;
+  },
+
+  // Статистика админа
+  getStats: async () => {
+    const response = await api.get('/admin/stats');
+    return response.data;
+  },
+
+  // Все боты системы (админская панель)
+  getAllBots: async () => {
+    const response = await api.get('/admin/bots');
+    return response.data;
+  },
+
+  // Создание бота от имени админа
+  createBot: async (botData: {
+    bot_token: string;
+    shop_name: string;
+    description?: string;
+  }) => {
+    const response = await api.post('/admin/bots', botData);
+    return response.data;
+  },
+
+  // Общие системные статистики
+  getSystemStats: async () => {
+    const response = await api.get('/admin/system-stats');
+    return response.data;
+  }
+};
+
+export default api; 

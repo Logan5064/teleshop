@@ -9,23 +9,23 @@ import {
   RectangleGroupIcon,
   CubeIcon,
   ClipboardDocumentListIcon,
-  UsersIcon,
   ChartBarIcon,
   Cog6ToothIcon,
   Bars3Icon,
   XMarkIcon,
   WrenchScrewdriverIcon,
+  TagIcon,
+  UserGroupIcon,
 } from '@heroicons/react/24/outline';
-import UserCard from './UserCard';
-import SelectedBotCard from './SelectedBotCard';
+import CombinedUserCard from './CombinedUserCard';
 
 const navigation = [
-  { name: 'Дашборд', href: '/', icon: HomeIcon },
+  { name: 'Дашборд', href: '/dashboard', icon: HomeIcon },
   { name: 'Конструктор', href: '/constructor', icon: WrenchScrewdriverIcon },
-  { name: 'Категории', href: '/categories', icon: RectangleGroupIcon },
   { name: 'Товары', href: '/products', icon: CubeIcon },
   { name: 'Заказы', href: '/orders', icon: ClipboardDocumentListIcon },
-  { name: 'Пользователи', href: '/users', icon: UsersIcon },
+  { name: 'Категории', href: '/categories', icon: TagIcon },
+  { name: 'Пользователи', href: '/users', icon: UserGroupIcon },
   { name: 'Аналитика', href: '/analytics', icon: ChartBarIcon },
   { name: 'Настройки', href: '/settings', icon: Cog6ToothIcon },
 ] as const;
@@ -116,10 +116,7 @@ export default function Sidebar() {
             </nav>
 
             {/* User Card */}
-            <UserCard />
-            
-            {/* Selected Bot Card */}
-            <SelectedBotCard />
+            <CombinedUserCard />
           </div>
         </div>
       </div>

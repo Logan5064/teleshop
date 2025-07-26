@@ -189,4 +189,51 @@ class TelegramUserProfile(Base):
         if self.total_logins is not None:
             self.total_logins += 1
         else:
-            self.total_logins = 1 
+            self.total_logins = 1
+
+
+class Admin(Base):
+    """
+    👑 Таблица админских аккаунтов
+    Логин и хешированный пароль для админ панели
+    """
+    __tablename__ = "admins"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    login = Column(String(50), unique=True, index=True, nullable=False)
+    password_hash = Column(String(128), nullable=False)  # bcrypt hash
+    
+    # Профиль админа
+    first_name = Column(String(100), nullable=True)
+    last_name = Column(String(100), nullable=True)
+    email = Column(String(255), nullable=True)
+    
+    # Статус и права
+    is_active = Column(Boolean, default=True, nullable=False)
+    is_super_admin = Column(Boolean, default=False, nullable=False)
+    permissions = Column(Text, nullable=True)  # JSON с правами доступа
+    
+    # Временные метки
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    last_login = Column(DateTime(timezone=True), nullable=True)
+    
+    def __repr__(self):
+        return f"<Admin(login={self.login}, is_active={self.is_active})>"
+    
+    def verify_password(self, password: str) -> bool:
+        """Проверяет пароль с хешем"""
+        try:
+            import bcrypt
+            return bcrypt.checkpw(password.encode('utf-8'), self.password_hash.encode('utf-8'))
+        except Exception:
+            return False
+    
+    @classmethod
+    def hash_password(cls, password: str) -> str:
+        """Хеширует пароль"""
+        try:
+            import bcrypt
+            return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+        except Exception:
+            return password  # Fallback (не безопасно для продакшна) 

@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+// Force dynamic route
+export const dynamic = 'force-dynamic';
+
 // Пока будем хранить дизайны в памяти (позже заменим на БД)
 const designs = new Map<string, any>()
 

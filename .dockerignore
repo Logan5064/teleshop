@@ -1,24 +1,14 @@
-# Исключаем устаревшие/ненужные папки
-06-design-system/
-auth-bot/
-TGShop/
-new-frontend/
-offconstryktor/
-Новая папка/
+# === ОБЩИЕ ИСКЛЮЧЕНИЯ ДЛЯ ВСЕХ КОНТЕЙНЕРОВ ===
 
 # Git
 .git/
 .gitignore
 
-# Документация и скрипты  
-*.md
-*.sh
-*.ps1
-*.bat
-
-# IDE
+# IDE и редакторы
 .vscode/
 .idea/
+*.swp
+*.swo
 
 # Логи и временные файлы
 *.log
@@ -26,21 +16,42 @@ offconstryktor/
 *.temp
 logs/
 
-# SSH ключи
+# OS файлы
+.DS_Store
+Thumbs.db
+
+# === УСТАРЕВШИЕ ПАПКИ ===
+06-design-system/
+auth-bot/
+TGShop/
+new-frontend/
+offconstryktor/
+Новая папка/
+
+# === ДОКУМЕНТАЦИЯ И СКРИПТЫ ===
+*.md
+*.sh
+*.ps1
+*.bat
+
+# === SSH КЛЮЧИ ===
 *-key
 *-key.pub
 
-# JavaScript файлы конфигурации (не Docker)
+# === ОБЩИЕ BUILD АРТЕФАКТЫ ===
+node_modules/
+.next/
+build/
+dist/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+.Python
+
+# === КОНФИГУРАЦИОННЫЕ ФАЙЛЫ ===
 ecosystem*.js
 package*.json
 database_*.js
-fix_*.js
-
-# Python временные файлы
-__pycache__/
-*.pyc
-venv/
-
-# Node.js
-node_modules/
-.next/ 
+fix_*.js 

@@ -1,32 +1,11 @@
-# Виртуальные окружения
-venv/
-__pycache__/
-*.pyc
-*.pyo
+# === СПЕЦИФИЧНО ДЛЯ BACKEND (Python) ===
+
+# Python специфичные файлы
 *.pyd
 .Python
 
-# IDE и редакторы
-.vscode/
-.idea/
-*.swp
-*.swo
+# Специфичные для Python временные файлы
+*.pyo
 
-# OS файлы  
-.DS_Store
-Thumbs.db
-
-# Логи
-*.log
-logs/
-
-# Временные файлы
-*.tmp
-*.temp
-
-# Git
-.git/
-.gitignore
-
-# Документация
-*.md 
+# Специфичные для Python IDE файлы (если есть)
+.python-version 

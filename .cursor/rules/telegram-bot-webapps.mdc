@@ -1,0 +1,2918 @@
+# 🤖 Telegram Bot API & Web Apps Documentation Rules
+
+## 📋 **СОДЕРЖАНИЕ**
+
+### 🎯 **1. ОСНОВЫ TELEGRAM BOT PLATFORM**
+- Что такое Telegram боты
+- Bot API vs MTProto API
+- Создание и настройка ботов
+- Авторизация и токены
+
+### 🌐 **2. TELEGRAM WEB APPS (MINI APPS)**
+- Концепция и назначение
+- Способы запуска Mini Apps
+- Telegram Web App JS API
+- Интеграция с проектом
+
+### 💰 **3. PAYMENTS API**
+- Физические товары (Stripe, другие провайдеры)
+- Цифровые товары (Telegram Stars)
+- Интеграция платежей в TeleShop
+
+### 🔐 **4. БЕЗОПАСНОСТЬ И АВТОРИЗАЦИЯ**
+- Валидация данных Web App
+- Защита от подделки
+- Best practices
+
+### 🛠️ **5. ПРАКТИЧЕСКАЯ ИНТЕГРАЦИЯ**
+- Примеры кода для TeleShop
+- Готовые решения
+- Troubleshooting
+
+---
+
+## 🎯 **1. ОСНОВЫ TELEGRAM BOT PLATFORM**
+
+### **💡 Что такое Telegram боты**
+
+**Telegram боты** - это специальные аккаунты, которые не требуют номера телефона и полностью управляются программным кодом через API.
+
+#### **🎨 Возможности ботов:**
+- 📨 **Обмен сообщениями** - текст, медиа, файлы, стикеры
+- ⌨️ **Клавиатуры** - обычные и inline кнопки
+- 🌐 **Mini Apps** - полноценные веб-приложения внутри Telegram
+- 💰 **Платежи** - интеграция с платежными системами
+- 🎮 **Игры** - HTML5 игры
+- 📊 **Инлайн режим** - работа в любых чатах
+- 🔗 **Deep linking** - прямые ссылки на функции бота
+
+#### **📊 Статистика платформы:**
+- **10+ миллионов** ботов активно используются
+- **Бесплатная** платформа для разработчиков
+- **200+ стран** поддерживают платежи
+- **20+ провайдеров** платежей
+
+### **🔧 Bot API vs MTProto API**
+
+| Аспект | Bot API | MTProto API |
+|--------|---------|-------------|
+| **Сложность** | 🟢 Простой HTTP REST API | 🔴 Сложный бинарный протокол |
+| **Функциональность** | 🟡 Ограниченная для ботов | 🟢 Полная функциональность |
+| **Использование** | 🎯 **Для TeleShop** - идеально | 📱 Для клиентских приложений |
+| **Документация** | 📚 Отличная | 📖 Сложная |
+| **Поддержка** | 🌟 Активная | 🔧 Техническая |
+
+**✅ Для TeleShop используем Bot API!**
+
+### **🚀 Создание и настройка ботов**
+
+#### **Шаг 1: Регистрация через @BotFather**
+```
+/start - начать работу с BotFather
+/newbot - создать нового бота
+  ↓ Ввести имя бота (например: "TeleShop Constructor")
+  ↓ Ввести username бота (например: "teleshop_constructor_bot")
+  ↓ Получить токен: 123456789:ABCDEF1234567890abcdef
+```
+
+#### **Шаг 2: Настройка бота**
+```
+/mybots - управление ботами
+  ↓ Выбрать бота
+  ↓ Bot Settings:
+    - Edit Name - изменить имя
+    - Edit Description - описание (до 512 символов)
+    - Edit About - краткое описание (до 120 символов)
+    - Edit Botpic - аватар бота
+    - Edit Commands - список команд
+    - Configure Mini App - настройка главного приложения
+    - Menu Button - кнопка меню рядом с полем ввода
+    - Payments - подключение платежей
+```
+
+#### **Шаг 3: Важные команды BotFather**
+```
+/setcommands - установить список команд
+/setdescription - установить описание
+/setabouttext - установить краткое описание
+/setuserpic - установить аватар
+/setinline - включить inline режим
+/setjoingroups - разрешить добавление в группы
+/setprivacy - настроить режим приватности
+```
+
+### **🔑 Авторизация и токены**
+
+#### **🎯 Структура токена:**
+```
+TOKEN: 123456789:ABCDEF1234567890abcdef
+       ↑        ↑
+   Bot ID    Secret Part
+```
+
+#### **📋 Типы токенов:**
+- **🟢 Основной токен** - для основного бота
+- **🔵 Test токен** - для тестирования (содержит `:TEST:`)
+- **🔴 Live токен** - для продакшн платежей (содержит `:LIVE:`)
+
+#### **🛡️ Безопасность токенов:**
+```javascript
+// ❌ НЕПРАВИЛЬНО - токен в коде
+const BOT_TOKEN = "123456789:ABCDEF1234567890abcdef";
+
+// ✅ ПРАВИЛЬНО - токен в переменных окружения
+const BOT_TOKEN = process.env.BOT_TOKEN;
+
+// ✅ ПРАВИЛЬНО - токен в Docker secrets (TeleShop подход)
+const BOT_TOKEN = readSecret("telegram_token") || process.env.BOT_TOKEN;
+```
+
+#### **🔍 Проверка токена:**
+```bash
+# Тест токена через curl
+curl https://api.telegram.org/bot<TOKEN>/getMe
+
+# Ответ при успехе:
+{
+  "ok": true,
+  "result": {
+    "id": 123456789,
+    "is_bot": true,
+    "first_name": "TeleShop Constructor", 
+    "username": "teleshop_constructor_bot",
+    "can_join_groups": true,
+    "can_read_all_group_messages": false,
+    "supports_inline_queries": false,
+    "has_main_web_app": false
+  }
+}
+```
+
+---
+
+## 🌐 **2. TELEGRAM WEB APPS (MINI APPS)**
+
+### **💡 Концепция и назначение**
+
+**Telegram Mini Apps** - это революционная технология для создания полноценных веб-приложений внутри Telegram. Это **WebView** компонент, который загружает ваш сайт прямо в интерфейсе мессенджера.
+
+#### **🏗️ Архитектура Mini Apps:**
+```
+┌─────────────────────────────────────┐
+│         Telegram Client             │
+│  ┌─────────────────────────────────┐ │
+│  │         WebView                 │ │
+│  │  ┌─────────────────────────────┐│ │
+│  │  │     Your Web App            ││ │
+│  │  │   (HTML + CSS + JS)         ││ │
+│  │  │                             ││ │  
+│  │  │  + Telegram Web App API     ││ │
+│  │  └─────────────────────────────┘│ │
+│  └─────────────────────────────────┘ │
+└─────────────────────────────────────┘
+```
+
+#### **⚡ Ключевые особенности:**
+- 🌐 **Web технологии** - HTML, CSS, JavaScript
+- 📱 **Нативная интеграция** - кнопки, тема, хэптик фидбэк
+- 🔐 **Авторизация** - автоматическая через Telegram
+- 💰 **Платежи** - встроенная поддержка Telegram Stars и внешних провайдеров
+- 📊 **Данные пользователя** - ID, имя, фото, язык
+- 🎨 **Темы** - автоматическая адаптация под тему Telegram
+- 📱 **Уведомления** - push через Telegram
+
+#### **🎯 Идеально для TeleShop:**
+- 🛒 **E-commerce интерфейс** - каталоги, корзина, оформление заказа
+- 🎨 **Конструктор** - визуальное создание магазинов
+- 📊 **Аналитика** - красивые графики и отчеты
+- ⚙️ **Настройки** - сложные формы конфигурации
+
+### **🚀 Способы запуска Mini Apps**
+
+#### **1. 🎛️ Главное приложение (Main Mini App)**
+```javascript
+// Настройка через @BotFather:
+// /mybots → Select Bot → Bot Settings → Configure Mini App
+
+// Ссылки для запуска:
+https://t.me/your_bot                    // Кнопка "Open App" в профиле
+https://t.me/your_bot?startapp           // Прямой запуск
+https://t.me/your_bot?startapp=command   // С параметром
+https://t.me/your_bot?startapp=command&mode=compact  // Компактный режим
+```
+
+**✅ Для TeleShop:** Основной интерфейс конструктора
+
+#### **2. ⌨️ Keyboard Button Mini Apps**
+```javascript
+// Отправка клавиатуры с Web App кнопкой
+await bot.sendMessage(chatId, "Выберите действие:", {
+  reply_markup: {
+    keyboard: [[{
+      text: "🎨 Открыть конструктор",
+      web_app: { url: "https://teleshop.constructor.com" }
+    }]],
+    resize_keyboard: true
+  }
+});
+```
+
+**✅ Для TeleShop:** Быстрый доступ к конструктору из меню
+
+#### **3. 🔘 Inline Button Mini Apps**  
+```javascript
+// Отправка сообщения с inline кнопкой
+await bot.sendMessage(chatId, "Создайте свой магазин!", {
+  reply_markup: {
+    inline_keyboard: [[{
+      text: "🛍️ Создать магазин",
+      web_app: { url: "https://teleshop.constructor.com/new" }
+    }]]
+  }
+});
+```
+
+**✅ Для TeleShop:** Призывы к действию в сообщениях
+
+#### **4. 📱 Menu Button Mini Apps**
+```javascript
+// Настройка кнопки меню (рядом с полем ввода)
+await bot.setChatMenuButton({
+  menu_button: {
+    type: "web_app",
+    text: "🎨 Конструктор", 
+    web_app: { url: "https://teleshop.constructor.com" }
+  }
+});
+```
+
+**✅ Для TeleShop:** Постоянный доступ к конструктору
+
+#### **5. 🔗 Inline Mode Mini Apps**
+```javascript
+// Настройка inline кнопки в результатах
+bot.on('inline_query', async (query) => {
+  await bot.answerInlineQuery(query.id, [], {
+    button: {
+      text: "🛍️ Создать магазин",
+      web_app: { url: "https://teleshop.constructor.com/inline" }
+    }
+  });
+});
+```
+
+**✅ Для TeleShop:** Sharing магазинов в любых чатах
+
+#### **6. 📎 Attachment Menu Mini Apps**
+```javascript
+// Настройка через @BotFather:
+// /setattach - добавить в меню вложений
+// Доступно только для major advertisers или test server
+```
+
+**⚠️ Для TeleShop:** Пока недоступно (требует партнерство с Telegram)
+
+#### **7. 🌐 Direct Link Mini Apps**
+```javascript
+// Прямые ссылки на мини-приложения
+https://t.me/your_bot/appname                    // Основное приложение
+https://t.me/your_bot/appname?startapp=command   // С параметром
+```
+
+**✅ Для TeleShop:** Прямые ссылки на конструктор в рекламе
+
+### **📱 Telegram Web App JS API**
+
+#### **🔧 Подключение API**
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeleShop Constructor</title>
+    
+    <!-- 🚨 ОБЯЗАТЕЛЬНО: подключаем ПЕРВЫМ, до других скриптов -->
+    <script src="https://telegram.org/js/telegram-web-app.js?58"></script>
+</head>
+<body>
+    <div id="app"></div>
+    
+    <script>
+        // Объект становится доступен сразу после загрузки скрипта
+        const tg = window.Telegram.WebApp;
+        
+        // Уведомляем, что приложение готово к показу
+        tg.ready();
+        
+        // Разворачиваем на весь экран
+        tg.expand();
+    </script>
+</body>
+</html>
+```
+
+#### **🎨 Основные свойства WebApp**
+```javascript
+const tg = window.Telegram.WebApp;
+
+// 📊 Информация о приложении
+console.log('Version:', tg.version);           // "8.0"
+console.log('Platform:', tg.platform);        // "android", "ios", "tdesktop", etc.
+console.log('Color Scheme:', tg.colorScheme); // "light" или "dark"
+
+// 📏 Размеры и состояние
+console.log('Viewport Height:', tg.viewportHeight);
+console.log('Is Expanded:', tg.isExpanded);
+console.log('Is Active:', tg.isActive);        // Bot API 8.0+
+console.log('Is Fullscreen:', tg.isFullscreen); // Bot API 8.0+
+
+// 🎨 Цвета интерфейса
+console.log('Header Color:', tg.headerColor);
+console.log('Background Color:', tg.backgroundColor);
+console.log('Bottom Bar Color:', tg.bottomBarColor);
+
+// ⚙️ Настройки
+console.log('Closing Confirmation:', tg.isClosingConfirmationEnabled);
+console.log('Vertical Swipes:', tg.isVerticalSwipesEnabled);
+```
+
+#### **👤 Данные пользователя**
+```javascript
+// 🔒 Сырые данные (требуют валидации на сервере)
+const initData = tg.initData;        // Строка с подписанными данными
+const initDataUnsafe = tg.initDataUnsafe; // Объект (НЕ доверять!)
+
+// 📋 Пример initDataUnsafe (только для UI, НЕ для сервера!)
+{
+  "user": {
+    "id": 123456789,
+    "first_name": "Иван", 
+    "last_name": "Петров",
+    "username": "ivan_petrov",
+    "language_code": "ru",
+    "is_premium": true,
+    "photo_url": "https://t.me/i/userpic/320/photo.jpg"
+  },
+  "chat_type": "private",    // "private", "group", "supergroup", "channel"
+  "chat_instance": "123",    // Уникальный ID сессии
+  "start_param": "command",  // Параметр из ссылки
+  "auth_date": 1703847123,   // Unix timestamp
+  "hash": "a1b2c3..."        // Подпись для валидации
+}
+```
+
+#### **🎨 Управление темой**
+```javascript
+// 🎨 Получение цветов темы
+const theme = tg.themeParams;
+console.log('Theme:', theme);
+
+// Пример объекта темы:
+{
+  "bg_color": "#ffffff",              // Основной фон
+  "text_color": "#000000",            // Основной текст
+  "hint_color": "#999999",            // Подсказки
+  "link_color": "#2481cc",            // Ссылки
+  "button_color": "#2481cc",          // Кнопки
+  "button_text_color": "#ffffff",     // Текст кнопок
+  "secondary_bg_color": "#f1f1f1",    // Вторичный фон
+  "header_bg_color": "#ffffff",       // Фон заголовка
+  "accent_text_color": "#2481cc",     // Акцентный текст
+  "section_bg_color": "#ffffff",      // Фон секций
+  "section_header_text_color": "#2481cc", // Заголовки секций
+  "destructive_text_color": "#ff3b30", // Деструктивные действия
+  "bottom_bar_bg_color": "#ffffff"    // Фон нижней панели
+}
+
+// 🔄 Изменение цветов
+tg.setHeaderColor('#2481cc');           // Цвет заголовка
+tg.setBackgroundColor('#ffffff');       // Цвет фона
+tg.setBottomBarColor('#f8f8f8');        // Цвет нижней панели
+
+// 📱 CSS переменные (доступны автоматически)
+:root {
+  --tg-color-scheme: light;
+  --tg-theme-bg-color: #ffffff;
+  --tg-theme-text-color: #000000;
+  --tg-theme-hint-color: #999999;
+  --tg-theme-link-color: #2481cc;
+  --tg-theme-button-color: #2481cc;
+  --tg-theme-button-text-color: #ffffff;
+  --tg-viewport-height: 670px;
+  --tg-viewport-stable-height: 670px;
+}
+```
+description:
+globs:
+alwaysApply: false
+---
+
+#### **🔘 Кнопки и UI элементы**
+```javascript
+const tg = window.Telegram.WebApp;
+
+// 🔙 Back Button (кнопка назад в заголовке)
+const backButton = tg.BackButton;
+
+backButton.show();                    // Показать кнопку
+backButton.hide();                    // Скрыть кнопку
+backButton.onClick(() => {            // Обработчик нажатия
+  console.log('Back button clicked');
+  // Логика возврата назад
+  history.back(); // или ваша логика навигации
+});
+
+// 🔵 Main Button (главная кнопка внизу)
+const mainButton = tg.MainButton;
+
+mainButton.text = "Создать магазин";  // Текст кнопки
+mainButton.color = "#2481cc";         // Цвет кнопки
+mainButton.textColor = "#ffffff";     // Цвет текста
+mainButton.show();                    // Показать кнопку
+mainButton.hide();                    // Скрыть кнопку
+mainButton.enable();                  // Включить кнопку
+mainButton.disable();                 // Отключить кнопку
+mainButton.showProgress();            // Показать загрузку
+mainButton.hideProgress();            // Скрыть загрузку
+
+mainButton.onClick(() => {            // Обработчик нажатия
+  console.log('Main button clicked');
+  // Логика создания магазина
+  createShop();
+});
+
+// 🔴 Secondary Button (вторая кнопка внизу, Bot API 7.10+)
+const secondaryButton = tg.SecondaryButton;
+
+secondaryButton.text = "Отмена";      // Текст кнопки
+secondaryButton.color = "#f44336";    // Цвет кнопки  
+secondaryButton.textColor = "#ffffff"; // Цвет текста
+secondaryButton.show();               // Показать кнопку
+secondaryButton.onClick(() => {       // Обработчик нажатия
+  console.log('Secondary button clicked');
+  tg.close(); // Закрыть приложение
+});
+
+// ⚙️ Settings Button (кнопка настроек в меню)
+const settingsButton = tg.SettingsButton;
+
+settingsButton.show();                // Показать в меню
+settingsButton.hide();                // Скрыть из меню
+settingsButton.onClick(() => {        // Обработчик нажатия
+  console.log('Settings clicked');
+  openSettings();
+});
+```
+
+#### **📱 События и взаимодействие**
+```javascript
+const tg = window.Telegram.WebApp;
+
+// 📏 Изменение размеров viewport
+tg.onEvent('viewportChanged', (eventData) => {
+  console.log('Viewport changed:', eventData);
+  // { height: 600, is_state_stable: true, is_expanded: true }
+  
+  // Адаптируем интерфейс под новые размеры
+  updateLayoutForHeight(eventData.height);
+});
+
+// 🎨 Изменение темы
+tg.onEvent('themeChanged', (eventData) => {
+  console.log('Theme changed:', eventData.theme_params);
+  
+  // Обновляем стили под новую тему
+  updateThemeStyles(eventData.theme_params);
+});
+
+// 📱 Активация/деактивация приложения
+tg.onEvent('activated', () => {
+  console.log('App activated');
+  // Приложение стало активным (пользователь переключился на него)
+  resumeUpdates();
+});
+
+tg.onEvent('deactivated', () => {
+  console.log('App deactivated');  
+  // Приложение стало неактивным (свернуто, переключились на другое)
+  pauseUpdates();
+});
+
+// 🔍 Полноэкранный режим (Bot API 8.0+)
+tg.onEvent('fullscreenChanged', (eventData) => {
+  console.log('Fullscreen changed:', eventData.is_fullscreen);
+  
+  if (eventData.is_fullscreen) {
+    enableFullscreenLayout();
+  } else {
+    disableFullscreenLayout();
+  }
+});
+
+tg.onEvent('fullscreenFailed', (eventData) => {
+  console.log('Fullscreen failed:', eventData.error);
+  // Обработка ошибки перехода в полноэкранный режим
+});
+
+// 📱 Safe Area изменения (для notch экранов)
+tg.onEvent('safeAreaChanged', (eventData) => {
+  console.log('Safe area changed:', eventData);
+  // { top: 44, bottom: 34, left: 0, right: 0 }
+  
+  updateSafeAreaInsets(eventData);
+});
+
+// 🔄 Удаление обработчиков событий
+const handler = (data) => console.log('Handler:', data);
+tg.onEvent('viewportChanged', handler);   // Добавить
+tg.offEvent('viewportChanged', handler);  // Удалить
+```
+
+#### **🎛️ Управление приложением**
+```javascript
+const tg = window.Telegram.WebApp;
+
+// 📏 Управление размером и режимом
+tg.ready();                           // Уведомить о готовности
+tg.expand();                          // Развернуть на весь экран  
+tg.close();                           // Закрыть приложение
+
+// 🔄 Полноэкранный режим (Bot API 8.0+)
+tg.requestFullscreen();               // Запросить полноэкранный режим
+tg.exitFullscreen();                  // Выйти из полноэкранного режима
+
+// 🔒 Ориентация экрана (Bot API 8.0+) 
+tg.lockOrientation();                 // Зафиксировать ориентацию
+tg.unlockOrientation();               // Разблокировать ориентацию
+
+// ❌ Подтверждение закрытия
+tg.enableClosingConfirmation();       // Включить подтверждение
+tg.disableClosingConfirmation();      // Отключить подтверждение
+
+// 👆 Вертикальные свайпы
+tg.enableVerticalSwipes();            // Включить свайпы для закрытия
+tg.disableVerticalSwipes();           // Отключить свайпы
+
+// ⌨️ Клавиатура (Bot API 9.1+)
+tg.hideKeyboard();                    // Скрыть экранную клавиатуру
+```
+
+#### **📊 Диалоги и уведомления**
+```javascript
+const tg = window.Telegram.WebApp;
+
+// 🚨 Простое уведомление
+tg.showAlert("Магазин успешно создан!", () => {
+  console.log("Alert closed");
+});
+
+// ❓ Подтверждение действия
+tg.showConfirm("Удалить этот товар?", (confirmed) => {
+  if (confirmed) {
+    deleteProduct();
+  }
+});
+
+// 🎛️ Кастомный popup с кнопками
+tg.showPopup({
+  title: "Выберите действие",
+  message: "Что вы хотите сделать с этим товаром?", 
+  buttons: [
+    { id: "edit", type: "default", text: "Редактировать" },
+    { id: "delete", type: "destructive", text: "Удалить" },
+    { id: "cancel", type: "cancel", text: "Отмена" }
+  ]
+}, (buttonId) => {
+  switch(buttonId) {
+    case "edit":
+      editProduct();
+      break;
+    case "delete": 
+      deleteProduct();
+      break;
+    case "cancel":
+      // Отмена - ничего не делаем
+      break;
+  }
+});
+
+// 📷 QR код сканер
+tg.showScanQrPopup({
+  text: "Сканируйте QR код товара"
+}, (qrText) => {
+  console.log("QR scanned:", qrText);
+  processQrCode(qrText);
+  
+  // Закрыть сканер после обработки
+  return true;
+});
+
+// Закрыть сканер программно
+tg.closeScanQrPopup();
+```
+
+#### **🔗 Навигация и ссылки**
+```javascript
+const tg = window.Telegram.WebApp;
+
+// 🌐 Открыть внешнюю ссылку
+tg.openLink("https://teleshop.com/help", {
+  try_instant_view: true  // Попробовать открыть в Instant View
+});
+
+// 📱 Открыть Telegram ссылку
+tg.openTelegramLink("https://t.me/teleshop_news");
+
+// 💰 Открыть инвойс для оплаты  
+tg.openInvoice("https://t.me/$invoice_url", (status) => {
+  console.log("Invoice status:", status);
+  // status: "paid", "cancelled", "failed", "pending"
+  
+  if (status === "paid") {
+    handleSuccessfulPayment();
+  }
+});
+
+// 📤 Поделиться в сторис (Bot API 7.8+)
+tg.shareToStory("https://example.com/image.jpg", {
+  text: "Создал магазин в TeleShop!",
+  widget_link: {
+    url: "https://t.me/teleshop_bot",
+    name: "Создать свой"
+  }
+});
+
+// 🎯 Inline режим (переключиться в чат для отправки)
+tg.switchInlineQuery("Создайте свой магазин", ["users", "groups"]);
+
+// 📋 Прочитать из буфера обмена (только для attachment menu)
+tg.readTextFromClipboard((clipboardText) => {
+  console.log("Clipboard:", clipboardText);
+  pasteProductData(clipboardText);
+});
+```
+
+#### **📱 Устройство и сенсоры (Bot API 8.0+)**
+```javascript
+const tg = window.Telegram.WebApp;
+
+// 📱 Добавить на главный экран
+tg.addToHomeScreen();
+
+tg.onEvent('homeScreenAdded', () => {
+  console.log('Added to home screen');
+  showSuccessMessage("Приложение добавлено на главный экран!");
+});
+
+// 📍 Геолокация
+const locationManager = tg.LocationManager;
+
+locationManager.init(() => {
+  console.log('Location manager initialized');
+});
+
+locationManager.getLocation((locationData) => {
+  if (locationData.available) {
+    console.log('Location:', locationData.latitude, locationData.longitude);
+    updateUserLocation(locationData);
+  }
+});
+
+// 📱 Акселерометр
+const accelerometer = tg.Accelerometer;
+
+accelerometer.start({ refresh_rate: 100 }, () => {
+  console.log('Accelerometer started');
+});
+
+tg.onEvent('accelerometerChanged', (data) => {
+  console.log('Acceleration:', data.x, data.y, data.z);
+  // Обработка данных акселерометра для интерактивных элементов
+});
+
+accelerometer.stop(() => {
+  console.log('Accelerometer stopped');
+});
+
+// 🧭 Гироскоп
+const gyroscope = tg.Gyroscope;
+
+gyroscope.start({ refresh_rate: 100 }, () => {
+  console.log('Gyroscope started');
+});
+
+tg.onEvent('gyroscopeChanged', (data) => {
+  console.log('Rotation:', data.x, data.y, data.z);
+  // Обработка данных гироскопа
+});
+
+// 📱 Ориентация устройства
+const deviceOrientation = tg.DeviceOrientation;
+
+deviceOrientation.start({ refresh_rate: 100 }, () => {
+  console.log('Device orientation started');
+});
+
+tg.onEvent('deviceOrientationChanged', (data) => {
+  console.log('Orientation:', data.alpha, data.beta, data.gamma);
+  // Обработка изменения ориентации
+});
+```
+
+#### **💾 Хранение данных**
+```javascript
+const tg = window.Telegram.WebApp;
+
+// ☁️ Cloud Storage (синхронизируется между устройствами)
+const cloudStorage = tg.CloudStorage;
+
+// Сохранить данные
+cloudStorage.setItem("shop_config", JSON.stringify({
+  theme: "dark",
+  currency: "USD", 
+  layout: "grid"
+}), (error) => {
+  if (error) {
+    console.error("Save error:", error);
+  } else {
+    console.log("Config saved to cloud");
+  }
+});
+
+// Загрузить данные
+cloudStorage.getItem("shop_config", (error, value) => {
+  if (error) {
+    console.error("Load error:", error);
+  } else if (value) {
+    const config = JSON.parse(value);
+    applyShopConfig(config);
+  }
+});
+
+// Получить все ключи
+cloudStorage.getKeys((error, keys) => {
+  console.log("Stored keys:", keys);
+});
+
+// Удалить данные
+cloudStorage.removeItem("old_config", (error) => {
+  console.log("Item removed");
+});
+
+// 📱 Device Storage (Bot API 9.0+, локальное хранение)
+const deviceStorage = tg.DeviceStorage;
+
+deviceStorage.setItem("cache_data", "some_value", (error) => {
+  if (!error) console.log("Saved to device");
+});
+
+deviceStorage.getItem("cache_data", (error, value) => {
+  console.log("Cached value:", value);
+});
+
+// 🔐 Secure Storage (Bot API 9.0+, защищенное хранение)
+const secureStorage = tg.SecureStorage;
+
+secureStorage.setItem("auth_token", "secure_token_123", (error) => {
+  if (!error) console.log("Token saved securely");
+});
+
+secureStorage.getItem("auth_token", (error, token) => {
+  if (token) {
+    authenticateUser(token);
+  }
+});
+```
+
+#### **🎪 Интеграция с TeleShop проектом**
+
+##### **🏗️ Архитектура интеграции:**
+```javascript
+// TeleShop Web App Entry Point
+class TeleShopApp {
+  constructor() {
+    this.tg = window.Telegram.WebApp;
+    this.user = null;
+    this.shop = null;
+    
+    this.init();
+  }
+  
+  async init() {
+    // 1. Настройка Telegram Web App
+    this.setupTelegramWebApp();
+    
+    // 2. Валидация и получение данных пользователя
+    this.user = await this.validateUser();
+    
+    // 3. Загрузка данных магазина (если есть)
+    this.shop = await this.loadUserShop();
+    
+    // 4. Инициализация UI
+    this.initializeUI();
+    
+    // 5. Настройка роутинга
+    this.setupRouting();
+  }
+  
+  setupTelegramWebApp() {
+    const tg = this.tg;
+    
+    // Базовые настройки
+    tg.ready();
+    tg.expand();
+    tg.enableClosingConfirmation();
+    
+    // Настройка темы под TeleShop
+    tg.setHeaderColor('#2481cc');
+    tg.setBackgroundColor('#ffffff');
+    
+    // Настройка главной кнопки
+    tg.MainButton.setText('Создать магазин');
+    tg.MainButton.setParams({
+      color: '#2481cc',
+      text_color: '#ffffff'
+    });
+    
+    // События
+    tg.onEvent('themeChanged', (eventData) => {
+      this.updateTheme(eventData.theme_params);
+    });
+    
+    tg.onEvent('viewportChanged', (eventData) => {
+      this.updateLayout(eventData);
+    });
+    
+    // Обработка кнопок
+    tg.MainButton.onClick(() => {
+      this.handleMainAction();
+    });
+    
+    tg.BackButton.onClick(() => {
+      this.handleBack();
+    });
+  }
+  
+  async validateUser() {
+    try {
+      // Отправляем initData на наш backend для валидации
+      const response = await fetch('/api/auth/validate-webapp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          initData: this.tg.initData
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Validation failed');
+      }
+      
+      const userData = await response.json();
+      console.log('User validated:', userData);
+      
+      return userData;
+      
+    } catch (error) {
+      console.error('User validation error:', error);
+      
+      // Показываем ошибку пользователю
+      this.tg.showAlert('Ошибка авторизации. Попробуйте позже.');
+      
+      // Закрываем приложение через 3 секунды
+      setTimeout(() => {
+        this.tg.close();
+      }, 3000);
+      
+      return null;
+    }
+  }
+  
+  async loadUserShop() {
+    if (!this.user) return null;
+    
+    try {
+      const response = await fetch(`/api/secure/shops?user_id=${this.user.id}`, {
+        headers: {
+          'Authorization': `Bearer ${this.user.session_token}`
+        }
+      });
+      
+      if (response.ok) {
+        const shops = await response.json();
+        return shops[0] || null; // Первый магазин пользователя
+      }
+      
+      return null;
+      
+    } catch (error) {
+      console.error('Failed to load shop:', error);
+      return null;
+    }
+  }
+  
+  initializeUI() {
+    // Определяем начальный экран
+    if (this.shop) {
+      // У пользователя есть магазин - показываем конструктор
+      this.showConstructor();
+    } else {
+      // Новый пользователь - показываем онбординг
+      this.showOnboarding();
+    }
+  }
+  
+  showConstructor() {
+    // Интеграция с существующим ConstructorApp
+    const constructorRoot = document.getElementById('constructor-root');
+    
+    // Передаем данные в React компонент конструктора
+    window.TeleShopData = {
+      user: this.user,
+      shop: this.shop,
+      tg: this.tg
+    };
+    
+    // Настраиваем кнопки для конструктора
+    this.tg.MainButton.setText('Сохранить изменения');
+    this.tg.MainButton.show();
+    
+    this.tg.BackButton.show();
+    
+    // Загружаем основной компонент конструктора
+    import('./components/ConstructorApp.tsx').then(module => {
+      const ConstructorApp = module.default;
+      ReactDOM.render(<ConstructorApp />, constructorRoot);
+    });
+    
+    console.log('Constructor loaded for shop:', this.shop.id);
+  }
+  
+  showOnboarding() {
+    // Онбординг для новых пользователей
+    this.tg.MainButton.setText('Создать первый магазин');
+    this.tg.MainButton.show();
+    
+    // Показываем приветственный экран
+    document.getElementById('app').innerHTML = `
+      <div class="onboarding">
+        <h1>Добро пожаловать в TeleShop!</h1>
+        <p>Создайте свой первый магазин в Telegram за 5 минут</p>
+        <div class="features">
+          <div class="feature">
+            <span class="icon">🎨</span>
+            <span>Визуальный конструктор</span>
+          </div>
+          <div class="feature">
+            <span class="icon">💰</span>
+            <span>Приём платежей</span>
+          </div>
+          <div class="feature">
+            <span class="icon">📊</span>
+            <span>Аналитика продаж</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  
+  async handleMainAction() {
+    if (this.shop) {
+      // Сохранение изменений в конструкторе
+      await this.saveShopChanges();
+    } else {
+      // Создание нового магазина
+      await this.createNewShop();
+    }
+  }
+  
+  async createNewShop() {
+    this.tg.MainButton.showProgress();
+    
+    try {
+      const response = await fetch('/api/secure/shops', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${this.user.session_token}`
+        },
+        body: JSON.stringify({
+          name: 'Мой магазин',
+          description: 'Создано в TeleShop Constructor',
+          user_id: this.user.id
+        })
+      });
+      
+      if (response.ok) {
+        this.shop = await response.json();
+        
+        this.tg.showAlert('Магазин успешно создан!', () => {
+          this.showConstructor();
+        });
+      } else {
+        throw new Error('Failed to create shop');
+      }
+      
+    } catch (error) {
+      console.error('Shop creation error:', error);
+      this.tg.showAlert('Ошибка создания магазина. Попробуйте позже.');
+      
+    } finally {
+      this.tg.MainButton.hideProgress();
+    }
+  }
+  
+  async saveShopChanges() {
+    // Получаем данные из конструктора
+    const shopData = window.ConstructorApp?.getShopData();
+    
+    if (!shopData) {
+      this.tg.showAlert('Нет изменений для сохранения');
+      return;
+    }
+    
+    this.tg.MainButton.showProgress();
+    
+    try {
+      const response = await fetch(`/api/secure/shops/${this.shop.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${this.user.session_token}`
+        },
+        body: JSON.stringify(shopData)
+      });
+      
+      if (response.ok) {
+        this.tg.showAlert('Изменения сохранены!');
+        
+        // Обновляем локальные данные
+        this.shop = await response.json();
+        
+      } else {
+        throw new Error('Failed to save changes');
+      }
+      
+    } catch (error) {
+      console.error('Save error:', error);
+      this.tg.showAlert('Ошибка сохранения. Попробуйте позже.');
+      
+    } finally {
+      this.tg.MainButton.hideProgress();
+    }
+  }
+  
+  handleBack() {
+    // Логика возврата назад в зависимости от текущего экрана
+    if (window.ConstructorApp?.canGoBack()) {
+      window.ConstructorApp.goBack();
+    } else {
+      // Показываем подтверждение выхода
+      this.tg.showConfirm('Выйти из конструктора?', (confirmed) => {
+        if (confirmed) {
+          this.tg.close();
+        }
+      });
+    }
+  }
+  
+  updateTheme(themeParams) {
+    // Обновляем CSS переменные под новую тему
+    const root = document.documentElement;
+    
+    Object.entries(themeParams).forEach(([key, value]) => {
+      root.style.setProperty(`--tg-theme-${key.replace(/_/g, '-')}`, value);
+    });
+    
+    // Уведомляем компоненты о смене темы
+    window.dispatchEvent(new CustomEvent('telegram-theme-changed', {
+      detail: themeParams
+    }));
+  }
+  
+  updateLayout(viewportData) {
+    // Адаптируем интерфейс под новые размеры
+    const root = document.documentElement;
+    root.style.setProperty('--tg-viewport-height', `${viewportData.height}px`);
+    
+    // Уведомляем компоненты об изменении размеров
+    window.dispatchEvent(new CustomEvent('telegram-viewport-changed', {
+      detail: viewportData
+    }));
+  }
+}
+
+// Инициализация приложения после загрузки DOM
+document.addEventListener('DOMContentLoaded', () => {
+  window.TeleShopApp = new TeleShopApp();
+});
+```
+
+##### **🔧 Интеграция с существующим React кодом:**
+```typescript
+// src/hooks/useTelegramWebApp.ts
+import { useEffect, useState } from 'react';
+
+interface TelegramWebApp {
+  initData: string;
+  initDataUnsafe: any;
+  version: string;
+  platform: string;
+  colorScheme: 'light' | 'dark';
+  themeParams: any;
+  isExpanded: boolean;
+  viewportHeight: number;
+  MainButton: any;
+  BackButton: any;
+  ready: () => void;
+  expand: () => void;
+  close: () => void;
+  showAlert: (message: string, callback?: () => void) => void;
+  showConfirm: (message: string, callback: (confirmed: boolean) => void) => void;
+  onEvent: (eventName: string, handler: (data: any) => void) => void;
+  offEvent: (eventName: string, handler: (data: any) => void) => void;
+}
+
+export const useTelegramWebApp = () => {
+  const [tg, setTg] = useState<TelegramWebApp | null>(null);
+  const [user, setUser] = useState<any>(null);
+  const [theme, setTheme] = useState<any>(null);
+
+  useEffect(() => {
+    // Проверяем доступность Telegram Web App
+    if (typeof window !== 'undefined' && window.Telegram?.WebApp) {
+      const webApp = window.Telegram.WebApp;
+      setTg(webApp);
+      setUser(webApp.initDataUnsafe?.user);
+      setTheme(webApp.themeParams);
+
+      // Инициализация
+      webApp.ready();
+      webApp.expand();
+
+      // Подписка на изменения темы
+      const handleThemeChange = (eventData: any) => {
+        setTheme(eventData.theme_params);
+      };
+
+      webApp.onEvent('themeChanged', handleThemeChange);
+
+      // Очистка при размонтировании
+      return () => {
+        webApp.offEvent('themeChanged', handleThemeChange);
+      };
+    }
+  }, []);
+
+  return {
+    tg,
+    user,
+    theme,
+    isAvailable: !!tg,
+    platform: tg?.platform,
+    version: tg?.version,
+    colorScheme: tg?.colorScheme
+  };
+};
+
+// src/components/TelegramThemeProvider.tsx
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useTelegramWebApp } from '../hooks/useTelegramWebApp';
+
+interface TelegramThemeContextValue {
+  theme: any;
+  colorScheme: 'light' | 'dark';
+  updateTheme: (newTheme: any) => void;
+}
+
+const TelegramThemeContext = createContext<TelegramThemeContextValue | null>(null);
+
+export const TelegramThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { tg, theme, colorScheme } = useTelegramWebApp();
+  const [currentTheme, setCurrentTheme] = useState(theme);
+
+  useEffect(() => {
+    if (theme) {
+      setCurrentTheme(theme);
+      
+      // Применяем CSS переменные
+      const root = document.documentElement;
+      Object.entries(theme).forEach(([key, value]) => {
+        root.style.setProperty(`--tg-theme-${key.replace(/_/g, '-')}`, value as string);  
+      });
+    }
+  }, [theme]);
+
+  const updateTheme = (newTheme: any) => {
+    setCurrentTheme(newTheme);
+  };
+
+  return (
+    <TelegramThemeContext.Provider value={{
+      theme: currentTheme,
+      colorScheme: colorScheme || 'light',
+      updateTheme
+    }}>
+      {children}
+    </TelegramThemeContext.Provider>
+  );
+};
+
+export const useTelegramTheme = () => {
+  const context = useContext(TelegramThemeContext);
+  if (!context) {
+    throw new Error('useTelegramTheme must be used within TelegramThemeProvider');
+  }
+  return context;
+};
+
+// src/components/TelegramButton.tsx
+import React from 'react';
+import { useTelegramWebApp } from '../hooks/useTelegramWebApp';
+
+interface TelegramButtonProps {
+  text: string;
+  type: 'main' | 'secondary' | 'back';
+  onClick: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+}
+
+export const TelegramButton: React.FC<TelegramButtonProps> = ({
+  text,
+  type,
+  onClick,
+  disabled = false,
+  loading = false
+}) => {
+  const { tg } = useTelegramWebApp();
+
+  useEffect(() => {
+    if (!tg) return;
+
+    let button;
+    
+    switch (type) {
+      case 'main':
+        button = tg.MainButton;
+        break;
+      case 'secondary':
+        button = tg.SecondaryButton;
+        break;
+      case 'back':
+        button = tg.BackButton;
+        break;
+      default:
+        return;
+    }
+
+    // Настраиваем кнопку
+    if (type !== 'back') {
+      button.setText(text);
+      
+      if (disabled) {
+        button.disable();
+      } else {
+        button.enable();
+      }
+      
+      if (loading) {
+        button.showProgress();
+      } else {
+        button.hideProgress();
+      }
+    }
+
+    button.show();
+    button.onClick(onClick);
+
+    // Очистка при размонтировании
+    return () => {
+      button.hide();
+      button.offClick(onClick);
+    };
+  }, [tg, text, disabled, loading, onClick, type]);
+
+  // Для Telegram кнопки не нужен DOM элемент
+  return null;
+};
+```
+
+---
+
+## 💰 **3. PAYMENTS API**
+
+### **💡 Обзор платежной системы**
+
+Telegram предлагает **две системы платежей** в зависимости от типа товаров:
+
+| Тип товаров | Валюта | Провайдеры | Комиссия Telegram | Для TeleShop |
+|-------------|--------|------------|------------------|---------------|
+| **🏠 Физические** | Обычные валюты (USD, EUR, RUB) | Stripe, PayPal, 20+ других | **0%** | ✅ Подходит для товаров |
+| **💻 Цифровые** | Telegram Stars (XTR) | Только Telegram Stars | **30%** (стандарт App Store) | ✅ Подходит для подписок, премиум функций |
+
+#### **🎯 Рекомендации для TeleShop:**
+- **Физические товары** → обычные платежи (Stripe)
+- **Подписки Pro** → Telegram Stars
+- **Премиум шаблоны** → Telegram Stars
+- **Комиссии с продаж** → Telegram Stars
+
+### **🏠 Платежи за физические товары**
+
+#### **🔧 Настройка платежей через @BotFather**
+```
+Шаг 1: Открыть @BotFather
+/mybots → Выбрать бота → Bot Settings → Payments
+
+Шаг 2: Выбрать провайдера
+- Stripe (рекомендуется)
+- PayPal
+- ЮMoney
+- Сбербанк
+- 20+ других провайдеров
+
+Шаг 3: Получить токен провайдера
+Например для Stripe:
+Token: 284685063:TEST:M2Y5OTYzNzI4... (тестовый)
+Token: 284685063:LIVE:N3Z6OTYzNzI4... (продакшн)
+```
+
+#### **💳 Создание инвойса для физических товаров**
+```javascript
+// Node.js пример с библиотекой telegraf
+const { Telegraf } = require('telegraf');
+const bot = new Telegraf(BOT_TOKEN);
+
+// Создание инвойса
+async function createPhysicalInvoice(ctx, productData) {
+  try {
+    await ctx.sendInvoice({
+      title: productData.name,              // "Беспроводные наушники Sony"
+      description: productData.description, // "Высококачественные наушники с шумоподавлением"
+      payload: JSON.stringify({             // Данные для идентификации заказа
+        product_id: productData.id,
+        shop_id: ctx.session.shop_id,
+        user_id: ctx.from.id
+      }),
+      provider_token: STRIPE_PROVIDER_TOKEN, // Токен от @BotFather
+      currency: 'USD',                       // Валюта (USD, EUR, RUB, etc.)
+      prices: [
+        { label: 'Наушники Sony', amount: 15000 },      // $150.00 (в копейках)
+        { label: 'Доставка', amount: 500 },             // $5.00
+        { label: 'Скидка', amount: -1000 }              // -$10.00
+      ],
+      
+      // Опциональные параметры
+      max_tip_amount: 2000,                 // Максимальные чаевые ($20.00)
+      suggested_tip_amounts: [200, 500, 1000, 2000], // Предложения чаевых
+      
+      // Запрашиваемая информация
+      need_name: true,                      // Имя получателя
+      need_phone_number: true,              // Телефон
+      need_email: true,                     // Email
+      need_shipping_address: true,          // Адрес доставки
+      
+      // Гибкая доставка (можно выбрать способ после ввода адреса)
+      is_flexible: true,
+      
+      // Фото товара
+      photo_url: 'https://teleshop.com/images/sony-headphones.jpg',
+      photo_size: 512,
+      photo_width: 512,
+      photo_height: 512,
+      
+      // Behavior
+      send_phone_number_to_provider: true,   // Передать телефон провайдеру
+      send_email_to_provider: true,          // Передать email провайдеру
+      
+      // Кнопки
+      reply_markup: {
+        inline_keyboard: [[
+          { text: '💳 Оплатить $145.00', pay: true }
+        ]]
+      }
+    });
+    
+  } catch (error) {
+    console.error('Invoice creation error:', error);
+    await ctx.reply('❌ Ошибка создания счета. Попробуйте позже.');
+  }
+}
+
+// Обработка запроса доставки (для is_flexible: true)
+bot.on('shipping_query', async (ctx) => {
+  const query = ctx.shippingQuery;
+  console.log('Shipping query:', query);
+  
+  // query содержит:
+  // {
+  //   id: "shipping_query_id",
+  //   from: { user_data },
+  //   invoice_payload: "product_data",
+  //   shipping_address: {
+  //     country_code: "US",
+  //     state: "NY", 
+  //     city: "New York",
+  //     street_line1: "123 Main St",
+  //     street_line2: "Apt 4B",
+  //     post_code: "10001"
+  //   }
+  // }
+  
+  try {
+    // Проверяем доступность доставки в этот регион
+    const shippingOptions = await calculateShippingOptions(query.shipping_address);
+    
+    if (shippingOptions.length > 0) {
+      // Предлагаем варианты доставки
+      await ctx.answerShippingQuery(true, shippingOptions);
+    } else {
+      // Доставка недоступна
+      await ctx.answerShippingQuery(false, undefined, 
+        "Извините, доставка в ваш регион недоступна."
+      );
+    }
+    
+  } catch (error) {
+    console.error('Shipping query error:', error);
+    await ctx.answerShippingQuery(false, undefined, 
+      "Ошибка расчета доставки. Попробуйте позже."
+    );
+  }
+});
+
+async function calculateShippingOptions(address) {
+  // Логика расчета доставки
+  const options = [];
+  
+  if (address.country_code === 'US') {
+    options.push({
+      id: 'standard',
+      title: 'Стандартная доставка (5-7 дней)',
+      prices: [{ label: 'Доставка', amount: 500 }] // $5.00
+    });
+    
+    options.push({
+      id: 'express',
+      title: 'Экспресс доставка (1-2 дня)',
+      prices: [{ label: 'Экспресс доставка', amount: 1500 }] // $15.00
+    });
+  }
+  
+  return options;
+}
+
+// Обработка pre-checkout (финальная проверка перед оплатой)
+bot.on('pre_checkout_query', async (ctx) => {
+  const query = ctx.preCheckoutQuery;
+  console.log('Pre-checkout query:', query);
+  
+  // query содержит:
+  // {
+  //   id: "pre_checkout_query_id",
+  //   from: { user_data },
+  //   currency: "USD",
+  //   total_amount: 14500,
+  //   invoice_payload: "product_data",
+  //   shipping_option_id: "standard",
+  //   order_info: {
+  //     name: "John Doe",
+  //     phone_number: "+1234567890",
+  //     email: "john@example.com",
+  //     shipping_address: { address_data }
+  //   }
+  // }
+  
+  try {
+    // КРИТИЧНО: Финальная проверка товара
+    const orderData = JSON.parse(query.invoice_payload);
+    const product = await getProduct(orderData.product_id);
+    
+    if (!product || !product.available) {
+      // Товар недоступен
+      await ctx.answerPreCheckoutQuery(false, 
+        "Извините, товар закончился на складе."
+      );
+      return;
+    }
+    
+    if (product.price * 100 !== query.total_amount) {
+      // Цена изменилась
+      await ctx.answerPreCheckoutQuery(false,
+        "Цена товара изменилась. Пожалуйста, создайте новый заказ."
+      );
+      return;
+    }
+    
+    // Все проверки пройдены - разрешаем оплату
+    await ctx.answerPreCheckoutQuery(true);
+    
+    // Резервируем товар
+    await reserveProduct(orderData.product_id, query.from.id);
+    
+  } catch (error) {
+    console.error('Pre-checkout error:', error);
+    await ctx.answerPreCheckoutQuery(false,
+      "Ошибка обработки заказа. Попробуйте позже."
+    );
+  }
+});
+
+// Обработка успешной оплаты
+bot.on('successful_payment', async (ctx) => {
+  const payment = ctx.message.successful_payment;
+  console.log('Successful payment:', payment);
+  
+  // payment содержит:
+  // {
+  //   currency: "USD",
+  //   total_amount: 14500,
+  //   invoice_payload: "product_data",
+  //   shipping_option_id: "standard",
+  //   order_info: { order_details },
+  //   telegram_payment_charge_id: "telegram_charge_id",
+  //   provider_payment_charge_id: "stripe_charge_id"
+  // }
+  
+  try {
+    // Создаем заказ в базе данных
+    const orderData = JSON.parse(payment.invoice_payload);
+    const order = await createOrder({
+      product_id: orderData.product_id,
+      shop_id: orderData.shop_id,
+      user_id: ctx.from.id,
+      amount: payment.total_amount,
+      currency: payment.currency,
+      payment_charge_id: payment.telegram_payment_charge_id,
+      provider_charge_id: payment.provider_payment_charge_id,
+      order_info: payment.order_info,
+      shipping_option_id: payment.shipping_option_id,
+      status: 'paid'
+    });
+    
+    // Отправляем подтверждение покупателю
+    await ctx.reply(`✅ Оплата прошла успешно!
+    
+🧾 **Заказ #${order.id}**
+💰 Сумма: $${(payment.total_amount / 100).toFixed(2)}
+📦 Доставка: ${getShippingMethodName(payment.shipping_option_id)}
+📍 Адрес: ${formatAddress(payment.order_info.shipping_address)}
+
+📧 Детали заказа отправлены на ${payment.order_info.email}
+📞 Мы свяжемся с вами по ${payment.order_info.phone_number}
+
+⏰ Ожидаемая доставка: 5-7 рабочих дней`);
+    
+    // Уведомляем продавца
+    await notifyMerchant(orderData.shop_id, order);
+    
+    // Обновляем остаток товара
+    await updateProductStock(orderData.product_id, -1);
+    
+  } catch (error) {
+    console.error('Payment processing error:', error);
+    
+    // Уведомляем об ошибке
+    await ctx.reply(`⚠️ Оплата прошла, но возникла ошибка обработки заказа.
+Пожалуйста, свяжитесь с поддержкой: @teleshop_support
+Ваш платежный ID: ${payment.telegram_payment_charge_id}`);
+  }
+});
+```
+
+### **⭐ Платежи за цифровые товары (Telegram Stars)**
+
+#### **🌟 Особенности Telegram Stars**
+- **Валюта**: только XTR (Telegram Stars)
+- **Комиссия**: 30% (стандарт App Store/Google Play)
+- **Простота**: не нужны персональные данные
+- **Instant**: мгновенные платежи
+- **Compliance**: соответствует требованиям App Store
+
+#### **💫 Создание инвойса для цифровых товаров**
+```javascript
+// Создание Star инвойса
+async function createStarInvoice(ctx, digitalProduct) {
+  try {
+    await ctx.sendInvoice({
+      title: digitalProduct.name,              // "TeleShop Pro подписка"
+      description: digitalProduct.description, // "Безлимитные магазины + аналитика"
+      payload: JSON.stringify({                // Данные заказа
+        product_id: digitalProduct.id,
+        product_type: 'subscription',
+        shop_id: ctx.session.shop_id,
+        user_id: ctx.from.id
+      }),
+      provider_token: '',                      // Пустая строка для Stars
+      currency: 'XTR',                         // Telegram Stars
+      prices: [
+        { label: 'Pro подписка (1 месяц)', amount: 100 }  // 100 Stars
+      ],
+      
+      // Для цифровых товаров НЕ запрашиваем личные данные
+      need_name: false,
+      need_phone_number: false,
+      need_email: false,
+      need_shipping_address: false,
+      
+      // Фото товара
+      photo_url: 'https://teleshop.com/images/pro-subscription.jpg',
+      
+      // Кнопки
+      reply_markup: {
+        inline_keyboard: [[
+          { text: '⭐ Оплатить 100 Stars', pay: true }
+        ]]
+      }
+    });
+    
+  } catch (error) {
+    console.error('Star invoice creation error:', error);
+    await ctx.reply('❌ Ошибка создания счета. Попробуйте позже.');
+  }
+}
+
+// Pre-checkout для Stars (упрощенный)
+bot.on('pre_checkout_query', async (ctx) => {
+  const query = ctx.preCheckoutQuery;
+  
+  // Для Stars обычно только проверяем доступность товара
+  if (query.currency === 'XTR') {
+    try {
+      const orderData = JSON.parse(query.invoice_payload);
+      const product = await getDigitalProduct(orderData.product_id);
+      
+      if (product && product.available) {
+        await ctx.answerPreCheckoutQuery(true);
+      } else {
+        await ctx.answerPreCheckoutQuery(false, 
+          "Товар временно недоступен."
+        );
+      }
+      
+    } catch (error) {
+      await ctx.answerPreCheckoutQuery(false, "Ошибка обработки.");
+    }
+  }
+});
+
+// Успешная оплата Stars
+bot.on('successful_payment', async (ctx) => {
+  const payment = ctx.message.successful_payment;
+  
+  if (payment.currency === 'XTR') {
+    try {
+      const orderData = JSON.parse(payment.invoice_payload);
+      
+      // Обрабатываем покупку цифрового товара
+      switch (orderData.product_type) {
+        case 'subscription':
+          await activateProSubscription(ctx.from.id, orderData.product_id);
+          await ctx.reply(`🌟 Подписка TeleShop Pro активирована!
+          
+✨ **Что вы получили:**
+🚀 Безлимитные магазины
+📊 Расширенная аналитика  
+🎨 Премиум шаблоны
+⚡ Приоритетная поддержка
+
+💰 Оплачено: ${payment.total_amount} ⭐
+📅 Действует до: ${getSubscriptionEndDate()}
+
+Начните создавать магазины в /constructor`);
+          break;
+          
+        case 'template':
+          await unlockTemplate(ctx.from.id, orderData.product_id);
+          await ctx.reply(`🎨 Премиум шаблон разблокирован!
+          
+🛍️ **${orderData.template_name}**
+Теперь доступен в конструкторе магазинов
+
+💰 Оплачено: ${payment.total_amount} ⭐`);
+          break;
+          
+        case 'feature':
+          await unlockFeature(ctx.from.id, orderData.product_id);
+          await ctx.reply(`⚡ Функция разблокирована!`);
+          break;
+      }
+      
+    } catch (error) {
+      console.error('Star payment processing error:', error);
+      await ctx.reply(`⚠️ Оплата прошла, но возникла ошибка активации.
+Обратитесь в поддержку: @teleshop_support
+ID платежа: ${payment.telegram_payment_charge_id}`);
+    }
+  }
+});
+
+// Возврат Stars (только для цифровых товаров)
+async function refundStarPayment(bot, userId, chargeId) {
+  try {
+    await bot.refundStarPayment(userId, chargeId);
+    console.log('Star payment refunded:', chargeId);
+    return true;
+  } catch (error) {
+    console.error('Refund error:', error);
+    return false;
+  }
+}
+```
+
+#### **🔧 Интеграция с TeleShop проектом**
+
+##### **Backend интеграция (05-server-launchers):**
+```python
+# main/routes/payment_routes.py
+from fastapi import APIRouter, HTTPException, Depends
+from telegram import Bot
+import json
+
+router = APIRouter(prefix="/payments", tags=["payments"])
+
+@router.post("/create-invoice")
+async def create_invoice(
+    invoice_data: dict,
+    current_user = Depends(get_current_user_by_session)
+):
+    """Создать инвойс для товара"""
+    try:
+        bot = Bot(token=read_secret("telegram_token"))
+        
+        # Определяем тип товара и валюту
+        if invoice_data.get("product_type") == "digital":
+            # Цифровой товар - Stars
+            provider_token = ""
+            currency = "XTR"
+            need_shipping = False
+        else:
+            # Физический товар - обычные платежи
+            provider_token = read_secret("stripe_provider_token")
+            currency = invoice_data.get("currency", "USD")
+            need_shipping = True
+        
+        # Создаем инвойс
+        invoice = await bot.send_invoice(
+            chat_id=current_user.telegram_id,
+            title=invoice_data["title"],
+            description=invoice_data["description"],
+            payload=json.dumps({
+                "product_id": invoice_data["product_id"],
+                "shop_id": invoice_data["shop_id"],
+                "user_id": current_user.id,
+                "created_at": datetime.utcnow().isoformat()
+            }),
+            provider_token=provider_token,
+            currency=currency,
+            prices=invoice_data["prices"],
+            need_shipping_address=need_shipping,
+            need_phone_number=need_shipping,
+            need_email=need_shipping,
+            photo_url=invoice_data.get("photo_url")
+        )
+        
+        return {"success": True, "invoice_id": invoice.message_id}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.post("/webhook")
+async def payment_webhook(update: dict):
+    """Webhook для обработки платежей"""
+    try:
+        if "pre_checkout_query" in update:
+            await handle_pre_checkout(update["pre_checkout_query"])
+        elif "message" in update and "successful_payment" in update["message"]:
+            await handle_successful_payment(update["message"]["successful_payment"])
+            
+        return {"ok": True}
+        
+    except Exception as e:
+        logger.error(f"Payment webhook error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+async def handle_pre_checkout(query):
+    """Обработка pre-checkout запроса"""
+    bot = Bot(token=read_secret("telegram_token"))
+    
+    try:
+        # Парсим данные заказа
+        payload = json.loads(query["invoice_payload"])
+        
+        # Проверяем доступность товара
+        product = await get_product_by_id(payload["product_id"])
+        
+        if not product or not product.available:
+            await bot.answer_pre_checkout_query(
+                pre_checkout_query_id=query["id"],
+                ok=False,
+                error_message="Товар недоступен"
+            )
+            return
+            
+        # Разрешаем оплату
+        await bot.answer_pre_checkout_query(
+            pre_checkout_query_id=query["id"], 
+            ok=True
+        )
+        
+    except Exception as e:
+        await bot.answer_pre_checkout_query(
+            pre_checkout_query_id=query["id"],
+            ok=False, 
+            error_message="Ошибка обработки заказа"
+        )
+
+async def handle_successful_payment(payment):
+    """Обработка успешной оплаты"""
+    try:
+        payload = json.loads(payment["invoice_payload"])
+        
+        # Создаем заказ в БД
+        order = await create_order({
+            "product_id": payload["product_id"],
+            "shop_id": payload["shop_id"], 
+            "user_id": payload["user_id"],
+            "amount": payment["total_amount"],
+            "currency": payment["currency"],
+            "payment_charge_id": payment["telegram_payment_charge_id"],
+            "provider_charge_id": payment.get("provider_payment_charge_id"),
+            "status": "paid"
+        })
+        
+        # Обрабатываем в зависимости от типа товара
+        if payment["currency"] == "XTR":
+            # Цифровой товар
+            await activate_digital_product(payload["user_id"], payload["product_id"])
+        else:
+            # Физический товар
+            await process_physical_order(order.id)
+            
+        logger.info(f"Payment processed successfully: {order.id}")
+        
+    except Exception as e:
+        logger.error(f"Payment processing error: {e}")
+        # Здесь можно добавить логику для ручной обработки
+```
+
+##### **Frontend интеграция (01-user-dashboard):**
+```typescript
+// src/services/paymentService.ts
+interface InvoiceData {
+  title: string;
+  description: string;
+  product_id: string;
+  shop_id: string;
+  product_type: 'digital' | 'physical';
+  currency?: string;
+  prices: Array<{label: string, amount: number}>;
+  photo_url?: string;
+}
+
+class PaymentService {
+  async createInvoice(invoiceData: InvoiceData): Promise<{success: boolean, invoice_id?: number}> {
+    try {
+      const response = await fetch('/api/payments/create-invoice', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${getSessionToken()}`
+        },
+        body: JSON.stringify(invoiceData)
+      });
+      
+      return await response.json();
+      
+    } catch (error) {
+      console.error('Invoice creation error:', error);
+      return { success: false };
+    }
+  }
+  
+  // Для Web Apps - отправка инвойса через Telegram API
+  async sendInvoiceToWebApp(invoiceData: InvoiceData) {
+    const tg = window.Telegram?.WebApp;
+    if (!tg) {
+      throw new Error('Telegram Web App not available');
+    }
+    
+    // Создаем инвойс через наш backend
+    const result = await this.createInvoice(invoiceData);
+    
+    if (result.success) {
+      // Показываем уведомление пользователю
+      tg.showAlert('Счет создан! Проверьте сообщения в чате с ботом.');
+    } else {
+      tg.showAlert('Ошибка создания счета. Попробуйте позже.');
+    }
+  }
+  
+  // Активация Pro подписки
+  async activateProSubscription(): Promise<boolean> {
+    const invoiceData: InvoiceData = {
+      title: 'TeleShop Pro подписка',
+      description: 'Безлимитные магазины + премиум функции на 1 месяц',
+      product_id: 'pro_subscription_monthly',
+      shop_id: getCurrentShopId(),
+      product_type: 'digital',
+      currency: 'XTR',
+      prices: [
+        { label: 'Pro подписка (1 месяц)', amount: 100 }
+      ],
+      photo_url: '/images/pro-subscription.jpg'
+    };
+    
+    const result = await this.sendInvoiceToWebApp(invoiceData);
+    return result;
+  }
+  
+  // Покупка премиум шаблона
+  async purchasePremiumTemplate(templateId: string, templateName: string): Promise<boolean> {
+    const invoiceData: InvoiceData = {
+      title: `Премиум шаблон: ${templateName}`,
+      description: 'Профессиональный дизайн-шаблон для вашего магазина',
+      product_id: templateId,
+      shop_id: getCurrentShopId(),
+      product_type: 'digital',
+      currency: 'XTR',
+      prices: [
+        { label: 'Премиум шаблон', amount: 50 }
+      ],
+      photo_url: `/images/templates/${templateId}.jpg`
+    };
+    
+    return await this.sendInvoiceToWebApp(invoiceData);
+  }
+  
+  // Продажа физического товара через магазин
+  async sellPhysicalProduct(productData: any): Promise<boolean> {
+    const invoiceData: InvoiceData = {
+      title: productData.name,
+      description: productData.description,
+      product_id: productData.id,
+      shop_id: productData.shop_id,
+      product_type: 'physical',
+      currency: productData.currency || 'USD',
+      prices: [
+        { label: productData.name, amount: productData.price * 100 }, // В копейках
+        ...(productData.shipping_cost ? [{ label: 'Доставка', amount: productData.shipping_cost * 100 }] : [])
+      ],
+      photo_url: productData.image_url
+    };
+    
+    return await this.sendInvoiceToWebApp(invoiceData);
+  }
+}
+
+export const paymentService = new PaymentService();
+
+// Интеграция с компонентами
+// src/components/constructor/PremiumTemplateCard.tsx
+import { paymentService } from '../../services/paymentService';
+
+export const PremiumTemplateCard: React.FC<{template: Template}> = ({ template }) => {
+  const [purchasing, setPurchasing] = useState(false);
+  
+  const handlePurchase = async () => {
+    setPurchasing(true);
+    
+    try {
+      const success = await paymentService.purchasePremiumTemplate(
+        template.id,
+        template.name
+      );
+      
+      if (success) {
+        // Шаблон будет разблокирован после оплаты через webhook
+        showSuccessMessage('Перейдите в чат с ботом для оплаты');
+      }
+      
+    } catch (error) {
+      showErrorMessage('Ошибка создания счета');
+    } finally {
+      setPurchasing(false);
+    }
+  };
+  
+  return (
+    <div className="premium-template-card">
+      <img src={template.preview_url} alt={template.name} />
+      <h3>{template.name}</h3>
+      <p>{template.description}</p>
+      
+      <div className="price">
+        <span className="stars">⭐ 50 Stars</span>
+        <span className="usd">≈ $5.00</span>
+      </div>
+      
+      <button 
+        onClick={handlePurchase}
+        disabled={purchasing}
+        className="purchase-btn"
+      >
+        {purchasing ? 'Создание счета...' : 'Купить шаблон ⭐'}
+      </button>
+    </div>
+  );
+};
+```
+
+---
+
+## 🔐 **4. БЕЗОПАСНОСТЬ И АВТОРИЗАЦИЯ**
+
+### **🛡️ Валидация данных Web App**
+
+#### **⚠️ Критически важно понимать:**
+```javascript
+// ❌ НИКОГДА НЕ ДОВЕРЯЙТЕ initDataUnsafe на сервере!
+const userData = tg.initDataUnsafe.user; // Это может быть подделано!
+
+// ✅ ВСЕГДА проверяйте initData на сервере!
+const initData = tg.initData; // Подписанная строка для валидации
+```
+
+#### **🔐 Серверная валидация (Python)**
+```python
+# 05-server-launchers/config/shared/auth/webapp_auth.py
+import hmac
+import hashlib
+import json
+from urllib.parse import parse_qsl
+from datetime import datetime, timedelta
+
+def validate_webapp_data(init_data: str, bot_token: str) -> dict:
+    """
+    Валидация данных Telegram Web App
+    
+    Args:
+        init_data: строка из tg.initData
+        bot_token: токен бота
+        
+    Returns:
+        dict: валидированные данные пользователя
+        
+    Raises:
+        ValueError: если данные невалидны
+    """
+    try:
+        # Парсим данные
+        parsed_data = dict(parse_qsl(init_data))
+        
+        # Извлекаем hash для проверки
+        received_hash = parsed_data.pop('hash', None)
+        if not received_hash:
+            raise ValueError("Missing hash parameter")
+        
+        # Создаем строку для проверки подписи
+        data_check_string = '\n'.join([
+            f"{key}={value}" 
+            for key, value in sorted(parsed_data.items())
+        ])
+        
+        # Создаем secret key из токена бота
+        secret_key = hmac.new(
+            b"WebAppData", 
+            bot_token.encode(), 
+            hashlib.sha256
+        ).digest()
+        
+        # Вычисляем подпись
+        calculated_hash = hmac.new(
+            secret_key,
+            data_check_string.encode(),
+            hashlib.sha256
+        ).hexdigest()
+        
+        # Проверяем подпись
+        if not hmac.compare_digest(received_hash, calculated_hash):
+            raise ValueError("Invalid hash signature")
+        
+        # Проверяем время (не старше 1 часа)
+        auth_date = int(parsed_data.get('auth_date', 0))
+        current_time = int(datetime.utcnow().timestamp())
+        
+        if current_time - auth_date > 3600:  # 1 час
+            raise ValueError("Data is too old")
+        
+        # Парсим user данные
+        user_data = json.loads(parsed_data.get('user', '{}'))
+        
+        # Возвращаем валидированные данные
+        return {
+            'user': user_data,
+            'chat_type': parsed_data.get('chat_type'),
+            'chat_instance': parsed_data.get('chat_instance'),
+            'start_param': parsed_data.get('start_param'),
+            'auth_date': auth_date,
+            'is_valid': True
+        }
+        
+    except Exception as e:
+        raise ValueError(f"Validation failed: {str(e)}")
+
+# main/routes/auth_routes.py
+@router.post("/validate-webapp")
+async def validate_webapp(data: dict):
+    """Валидация данных Web App"""
+    try:
+        init_data = data.get('initData')
+        if not init_data:
+            raise HTTPException(status_code=400, detail="Missing initData")
+        
+        bot_token = read_secret("telegram_token")
+        validated_data = validate_webapp_data(init_data, bot_token)
+        
+        # Находим или создаем пользователя
+        user = await get_or_create_user_by_telegram_id(
+            validated_data['user']['id'],
+            validated_data['user']
+        )
+        
+        # Создаем сессию
+        session_token = await create_user_session(user.id)
+        
+        return {
+            'user': {
+                'id': user.id,
+                'telegram_id': user.telegram_id,
+                'first_name': user.first_name,
+                'username': user.username,
+                'session_token': session_token
+            },
+            'chat_type': validated_data.get('chat_type'),
+            'start_param': validated_data.get('start_param'),
+            'is_valid': True
+        }
+        
+    except ValueError as e:
+        raise HTTPException(status_code=401, detail=str(e))
+    except Exception as e:
+        logger.error(f"WebApp validation error: {e}")
+        raise HTTPException(status_code=500, detail="Validation error")
+```
+
+#### **🔐 Клиентская интеграция (TypeScript)**
+```typescript
+// src/services/authService.ts
+interface WebAppValidationResponse {
+  user: {
+    id: number;
+    telegram_id: number;
+    first_name: string;
+    username?: string;
+    session_token: string;
+  };
+  chat_type?: string;
+  start_param?: string;
+  is_valid: boolean;
+}
+
+class AuthService {
+  private sessionToken: string | null = null;
+  
+  async validateWebAppUser(): Promise<WebAppValidationResponse> {
+    const tg = window.Telegram?.WebApp;
+    if (!tg) {
+      throw new Error('Telegram Web App not available');
+    }
+    
+    const initData = tg.initData;
+    if (!initData) {
+      throw new Error('No init data available');
+    }
+    
+    try {
+      const response = await fetch('/api/auth/validate-webapp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ initData })
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || 'Validation failed');
+      }
+      
+      const validatedData = await response.json();
+      
+      // Сохраняем токен сессии
+      this.sessionToken = validatedData.user.session_token;
+      localStorage.setItem('session_token', this.sessionToken);
+      
+      return validatedData;
+      
+    } catch (error) {
+      console.error('Web App validation error:', error);
+      throw error;
+    }
+  }
+  
+  getSessionToken(): string | null {
+    return this.sessionToken || localStorage.getItem('session_token');
+  }
+  
+  async makeAuthenticatedRequest(url: string, options: RequestInit = {}): Promise<Response> {
+    const token = this.getSessionToken();
+    
+    return fetch(url, {
+      ...options,
+      headers: {
+        ...options.headers,
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+  }
+  
+  logout() {
+    this.sessionToken = null;
+    localStorage.removeItem('session_token');
+  }
+}
+
+export const authService = new AuthService();
+
+// src/hooks/useAuth.ts
+import { useState, useEffect } from 'react';
+import { authService } from '../services/authService';
+
+interface User {
+  id: number;
+  telegram_id: number;
+  first_name: string;
+  username?: string;
+}
+
+export const useAuth = () => {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const validateUser = async () => {
+      try {
+        const validatedData = await authService.validateWebAppUser();
+        setUser(validatedData.user);
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Validation failed');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    validateUser();
+  }, []);
+
+  return { user, loading, error, isAuthenticated: !!user };
+};
+
+// src/components/AuthGuard.tsx
+import React from 'react';
+import { useAuth } from '../hooks/useAuth';
+
+interface AuthGuardProps {
+  children: React.ReactNode;
+  fallback?: React.ReactNode;
+}
+
+export const AuthGuard: React.FC<AuthGuardProps> = ({ children, fallback }) => {
+  const { user, loading, error } = useAuth();
+  
+  if (loading) {
+    return (
+      <div className="auth-loading">
+        <div className="spinner" />
+        <p>Проверка авторизации...</p>
+      </div>
+    );
+  }
+  
+  if (error) {
+    return (
+      <div className="auth-error">
+        <h2>Ошибка авторизации</h2>
+        <p>{error}</p>
+        <button onClick={() => window.location.reload()}>
+          Попробовать снова
+        </button>
+      </div>
+    );
+  }
+  
+  if (!user) {
+    return fallback || (
+      <div className="auth-required">
+        <h2>Требуется авторизация</h2>
+        <p>Пожалуйста, запустите приложение через Telegram</p>
+      </div>
+    );
+  }
+  
+  return <>{children}</>;
+};
+```
+
+### **🔒 Best Practices безопасности**
+
+#### **📋 Чек-лист безопасности**
+```javascript
+// ✅ БЕЗОПАСНЫЕ практики
+
+1. **Валидация данных**
+   ✅ Всегда валидировать initData на сервере
+   ✅ Проверять подпись HMAC
+   ✅ Проверять время auth_date (не старше 1 часа)
+   ✅ Использовать secure session tokens
+
+2. **Защита API**
+   ✅ Все API запросы через HTTPS
+   ✅ Авторизация через Bearer tokens
+   ✅ Rate limiting для предотвращения abuse
+   ✅ Валидация всех входных данных
+
+3. **Безопасность токенов**
+   ✅ Хранить токен бота в секретах
+   ✅ Никогда не передавать токен в фронтенд
+   ✅ Регулярно ротировать секреты
+   ✅ Использовать разные токены для dev/prod
+
+4. **Данные пользователей**
+   ✅ Минимизировать сбор персональных данных
+   ✅ Шифровать чувствительную информацию
+   ✅ Соблюдать GDPR/CCPA требования
+   ✅ Логировать доступ к данным
+
+// ❌ НЕБЕЗОПАСНЫЕ практики
+
+❌ Доверять initDataUnsafe на сервере
+❌ Хранить токен бота в коде
+❌ Пропускать валидацию HMAC подписи
+❌ Использовать HTTP вместо HTTPS
+❌ Хранить чувствительные данные в localStorage без шифрования
+❌ Игнорировать проверку времени auth_date
+❌ Логировать токены и пароли
+```
+
+#### **🛡️ Защита от атак**
+```typescript
+// Защита от replay атак
+class NonceManager {
+  private usedNonces = new Set<string>();
+  private cleanupInterval: NodeJS.Timeout;
+  
+  constructor() {
+    // Очищаем старые nonces каждый час
+    this.cleanupInterval = setInterval(() => {
+      this.usedNonces.clear();
+    }, 3600000);
+  }
+  
+  validateNonce(authDate: number, userId: number): boolean {
+    const nonce = `${authDate}_${userId}`;
+    
+    if (this.usedNonces.has(nonce)) {
+      return false; // Replay attack detected
+    }
+    
+    this.usedNonces.add(nonce);
+    return true;
+  }
+}
+
+// Защита от brute force
+class RateLimiter {
+  private attempts = new Map<string, {count: number, lastAttempt: number}>();
+  
+  checkLimit(identifier: string, maxAttempts = 5, windowMs = 300000): boolean {
+    const now = Date.now();
+    const record = this.attempts.get(identifier);
+    
+    if (!record) {
+      this.attempts.set(identifier, {count: 1, lastAttempt: now});
+      return true;
+    }
+    
+    // Сброс счетчика если прошло больше окна времени
+    if (now - record.lastAttempt > windowMs) {
+      this.attempts.set(identifier, {count: 1, lastAttempt: now});
+      return true;
+    }
+    
+    record.count++;
+    record.lastAttempt = now;
+    
+    return record.count <= maxAttempts;
+  }
+}
+
+// Защищенный API endpoint
+async function secureApiEndpoint(req: Request): Promise<Response> {
+  const clientIP = req.headers.get('x-forwarded-for') || 'unknown';
+  
+  // Rate limiting
+  if (!rateLimiter.checkLimit(clientIP)) {
+    return new Response('Rate limit exceeded', {status: 429});
+  }
+  
+  try {
+    // Валидация данных
+    const initData = req.headers.get('x-init-data');
+    const validatedData = await validateWebAppData(initData, BOT_TOKEN);
+    
+    // Nonce проверка
+    if (!nonceManager.validateNonce(validatedData.auth_date, validatedData.user.id)) {
+      return new Response('Replay attack detected', {status: 401});
+    }
+    
+    // Обработка запроса
+    return await processRequest(validatedData);
+    
+  } catch (error) {
+    console.error(`Security error from ${clientIP}:`, error);
+    return new Response('Unauthorized', {status: 401});
+  }
+}
+```
+
+---
+
+## 🛠️ **5. ПРАКТИЧЕСКАЯ ИНТЕГРАЦИЯ**
+
+### **🚀 Готовые решения для TeleShop**
+
+#### **📱 Компонент TeleShop Web App**
+```typescript
+// src/components/TeleShopWebApp.tsx
+import React, { useEffect, useState } from 'react';
+import { AuthGuard } from './AuthGuard';
+import { TelegramThemeProvider } from './TelegramThemeProvider';
+import { ConstructorApp } from './constructor/ConstructorApp';
+import { useTelegramWebApp } from '../hooks/useTelegramWebApp';
+
+interface TeleShopWebAppProps {
+  initialRoute?: string;
+}
+
+export const TeleShopWebApp: React.FC<TeleShopWebAppProps> = ({ initialRoute }) => {
+  const { tg, user, isAvailable } = useTelegramWebApp();
+  const [currentRoute, setCurrentRoute] = useState(initialRoute || 'dashboard');
+
+  useEffect(() => {
+    if (!tg) return;
+
+    // Настройка для TeleShop
+    tg.ready();
+    tg.expand();
+    tg.enableClosingConfirmation();
+    
+    // Фирменные цвета TeleShop
+    tg.setHeaderColor('#2481cc');
+    tg.setBackgroundColor('#ffffff');
+    
+    // Настройка кнопок
+    setupTelegramButtons();
+    
+    // Обработка навигации
+    setupNavigation();
+    
+  }, [tg]);
+
+  const setupTelegramButtons = () => {
+    // Main Button для разных экранов
+    switch (currentRoute) {
+      case 'constructor':
+        tg.MainButton.setText('Сохранить магазин');
+        tg.MainButton.setParams({color: '#2481cc', text_color: '#ffffff'});
+        tg.MainButton.show();
+        tg.MainButton.onClick(handleSaveShop);
+        break;
+        
+      case 'onboarding':
+        tg.MainButton.setText('Создать первый магазин');
+        tg.MainButton.setParams({color: '#10b981', text_color: '#ffffff'});
+        tg.MainButton.show();
+        tg.MainButton.onClick(handleCreateShop);
+        break;
+        
+      default:
+        tg.MainButton.hide();
+    }
+
+    // Back Button для навигации
+    if (currentRoute !== 'dashboard') {
+      tg.BackButton.show();
+      tg.BackButton.onClick(handleGoBack);
+    } else {
+      tg.BackButton.hide();
+    }
+  };
+
+  const setupNavigation = () => {
+    // Обработка глубоких ссылок
+    const startParam = tg.initDataUnsafe?.start_param;
+    if (startParam) {
+      switch (startParam) {
+        case 'constructor':
+          setCurrentRoute('constructor');
+          break;
+        case 'templates':
+          setCurrentRoute('templates');
+          break;
+        case 'analytics':
+          setCurrentRoute('analytics');
+          break;
+      }
+    }
+  };
+
+  const handleSaveShop = async () => {
+    tg.MainButton.showProgress();
+    
+    try {
+      // Логика сохранения магазина
+      const shopData = await getCurrentShopData();
+      await saveShopToBackend(shopData);
+      
+      tg.showAlert('Магазин сохранен!', () => {
+        tg.close();
+      });
+      
+    } catch (error) {
+      tg.showAlert('Ошибка сохранения. Попробуйте позже.');
+    } finally {
+      tg.MainButton.hideProgress();
+    }
+  };
+
+  const handleCreateShop = async () => {
+    setCurrentRoute('constructor');
+  };
+
+  const handleGoBack = () => {
+    const routes = {
+      'constructor': 'dashboard',
+      'templates': 'constructor', 
+      'analytics': 'dashboard'
+    };
+    
+    const previousRoute = routes[currentRoute] || 'dashboard';
+    setCurrentRoute(previousRoute);
+  };
+
+  if (!isAvailable) {
+    return (
+      <div className="app-error">
+        <h2>Ошибка</h2>
+        <p>Приложение должно запускаться через Telegram</p>
+      </div>
+    );
+  }
+
+  return (
+    <TelegramThemeProvider>
+      <AuthGuard>
+        <div className="teleshop-webapp">
+          {currentRoute === 'dashboard' && <DashboardScreen />}
+          {currentRoute === 'constructor' && <ConstructorScreen />}
+          {currentRoute === 'templates' && <TemplatesScreen />}
+          {currentRoute === 'analytics' && <AnalyticsScreen />}
+          {currentRoute === 'onboarding' && <OnboardingScreen />}
+        </div>
+      </AuthGuard>
+    </TelegramThemeProvider>
+  );
+};
+
+// Экраны приложения
+const DashboardScreen: React.FC = () => (
+  <div className="dashboard-screen">
+    <h1>TeleShop Dashboard</h1>
+    <div className="stats-grid">
+      <StatsCard title="Магазины" value="3" icon="🏪" />
+      <StatsCard title="Заказы" value="47" icon="📦" />
+      <StatsCard title="Выручка" value="$1,234" icon="💰" />
+      <StatsCard title="Клиенты" value="156" icon="👥" />
+    </div>
+    
+    <div className="quick-actions">
+      <ActionButton icon="🎨" text="Конструктор" onClick={() => navigateTo('constructor')} />
+      <ActionButton icon="📊" text="Аналитика" onClick={() => navigateTo('analytics')} />
+      <ActionButton icon="🎯" text="Шаблоны" onClick={() => navigateTo('templates')} />
+    </div>
+  </div>
+);
+
+const ConstructorScreen: React.FC = () => (
+  <div className="constructor-screen">
+    <ConstructorApp />
+  </div>
+);
+
+const OnboardingScreen: React.FC = () => (
+  <div className="onboarding-screen">
+    <div className="onboarding-content">
+      <div className="logo">🛍️</div>
+      <h1>Добро пожаловать в TeleShop!</h1>
+      <p>Создайте свой магазин в Telegram за 5 минут</p>
+      
+      <div className="features">
+        <Feature icon="🎨" title="Визуальный конструктор" desc="Drag & drop интерфейс" />
+        <Feature icon="💰" title="Прием платежей" desc="Stripe + Telegram Stars" />
+        <Feature icon="📊" title="Аналитика продаж" desc="Детальная статистика" />
+      </div>
+    </div>
+  </div>
+);
+
+// Utility компоненты
+const StatsCard: React.FC<{title: string, value: string, icon: string}> = ({title, value, icon}) => (
+  <div className="stats-card">
+    <div className="icon">{icon}</div>
+    <div className="content">
+      <div className="value">{value}</div>
+      <div className="title">{title}</div>
+    </div>
+  </div>
+);
+
+const ActionButton: React.FC<{icon: string, text: string, onClick: () => void}> = ({icon, text, onClick}) => (
+  <button className="action-button" onClick={onClick}>
+    <span className="icon">{icon}</span>
+    <span className="text">{text}</span>
+  </button>
+);
+
+const Feature: React.FC<{icon: string, title: string, desc: string}> = ({icon, title, desc}) => (
+  <div className="feature">
+    <div className="icon">{icon}</div>
+    <div className="content">
+      <h3>{title}</h3>
+      <p>{desc}</p>
+    </div>
+  </div>
+);
+```
+
+#### **📦 NPM пакет для быстрого старта**
+```json
+// package.json для @teleshop/telegram-webapp
+{
+  "name": "@teleshop/telegram-webapp",
+  "version": "1.0.0",
+  "description": "TeleShop Telegram Web App integration package",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist/"],
+  "scripts": {
+    "build": "tsc && vite build",
+    "dev": "vite",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "peerDependencies": {
+    "react": ">=16.8.0",
+    "react-dom": ">=16.8.0"
+  },
+  "keywords": ["telegram", "webapp", "teleshop", "ecommerce", "miniapp"],
+  "author": "TeleShop Team",
+  "license": "MIT"
+}
+
+// Экспорт для пакета
+// src/index.ts
+export { TeleShopWebApp } from './components/TeleShopWebApp';
+export { useTelegramWebApp } from './hooks/useTelegramWebApp';
+export { useTelegramTheme } from './hooks/useTelegramTheme';
+export { AuthGuard } from './components/AuthGuard';
+export { TelegramThemeProvider } from './components/TelegramThemeProvider';
+export { TelegramButton } from './components/TelegramButton';
+export { authService } from './services/authService';
+export { paymentService } from './services/paymentService';
+
+// Типы
+export type { 
+  TelegramWebAppUser, 
+  TelegramTheme, 
+  PaymentInvoice,
+  WebAppValidationResponse 
+} from './types';
+
+// Установка:
+// npm install @teleshop/telegram-webapp
+
+// Использование:
+// import { TeleShopWebApp } from '@teleshop/telegram-webapp';
+// <TeleShopWebApp initialRoute="dashboard" />
+```
+
+### **🔧 Troubleshooting**
+
+#### **❓ Частые проблемы и решения**
+```javascript
+// 🚨 ПРОБЛЕМА: WebApp не инициализируется
+if (!window.Telegram?.WebApp) {
+  // РЕШЕНИЕ:
+  // 1. Проверьте подключение скрипта telegram-web-app.js
+  // 2. Убедитесь, что скрипт загружается ПЕРВЫМ
+  // 3. Проверьте, что приложение открывается через Telegram
+  
+  console.error('Telegram WebApp script not loaded!');
+  // Показать fallback интерфейс
+}
+
+// 🚨 ПРОБЛЕМА: Валидация initData не проходит  
+try {
+  const validation = await validateWebAppData(initData, botToken);
+} catch (error) {
+  if (error.message.includes('Invalid hash')) {
+    // РЕШЕНИЕ: Проверить токен бота, алгоритм HMAC
+    console.error('Hash signature validation failed');
+  }
+  
+  if (error.message.includes('too old')) {
+    // РЕШЕНИЕ: Данные устарели, запросить новые
+    console.error('InitData expired, reload required');
+    window.location.reload();
+  }
+}
+
+// 🚨 ПРОБЛЕМА: Кнопки не реагируют
+const tg = window.Telegram.WebApp;
+
+// Проверяем версию API
+if (!tg.isVersionAtLeast('6.1')) {
+  console.warn('Telegram version too old for some features');
+  // Используем fallback функциональность
+}
+
+// Убеждаемся что кнопка настроена правильно
+tg.MainButton.setText('Test Button');
+tg.MainButton.enable();
+tg.MainButton.show();
+
+// Используем правильный метод подписки
+tg.MainButton.onClick(handler); // ✅
+// НЕ: tg.MainButton.addEventListener('click', handler); // ❌
+
+// 🚨 ПРОБЛЕМА: Темы не применяются
+const theme = tg.themeParams;
+
+// Проверяем что темы доступны
+if (Object.keys(theme).length === 0) {
+  console.warn('Theme params not available, using defaults');
+  // Применяем дефолтные стили
+} else {
+  // Применяем CSS переменные
+  Object.entries(theme).forEach(([key, value]) => {
+    document.documentElement.style.setProperty(
+      `--tg-theme-${key.replace(/_/g, '-')}`, 
+      value
+    );
+  });
+}
+
+// 🚨 ПРОБЛЕМА: Платежи не работают
+// Проверяем настройки в @BotFather
+// 1. /mybots → Your Bot → Bot Settings → Payments
+// 2. Выбран правильный провайдер
+// 3. Токен провайдера корректный (TEST vs LIVE)
+
+// Для цифровых товаров:
+if (currency === 'XTR') {
+  provider_token = ''; // Пустая строка для Stars
+} else {
+  provider_token = 'STRIPE_TOKEN'; // Токен от BotFather
+}
+
+// 🚨 ПРОБЛЕМА: CORS ошибки в development
+// Добавьте в FastAPI (05-server-launchers)
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "https://yourapp.com"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+// В Next.js (next.config.js)
+module.exports = {
+  async headers() {
+    return [
+      {
+        source: '/api/:path*',
+        headers: [
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+          { key: 'Access-Control-Allow-Methods', value: 'GET,POST,PUT,DELETE' },
+          { key: 'Access-Control-Allow-Headers', value: 'Content-Type, Authorization' },
+        ],
+      },
+    ]
+  },
+}
+```
+
+### **📚 Дополнительные ресурсы**
+
+#### **📖 Полезные ссылки**
+- 📘 **Telegram Bot API**: https://core.telegram.org/bots/api
+- 🌐 **Web Apps Guide**: https://core.telegram.org/bots/webapps  
+- 💰 **Payments API**: https://core.telegram.org/bots/payments
+- 🛠️ **BotFather**: https://t.me/BotFather
+- 📞 **Bot Support**: https://t.me/BotSupport
+- 📢 **Bot News**: https://t.me/BotNews
+- 💬 **Bot Talk**: https://t.me/BotTalk
+
+#### **🔧 Инструменты разработки**
+```bash
+# Тестирование ботов
+curl -X POST "https://api.telegram.org/bot<TOKEN>/getMe"
+
+# Debugging Web Apps в браузере
+https://yourwebapp.com?tgWebAppDebug=1
+
+# Tunnel для локальной разработки (ngrok)
+ngrok http 3000
+
+# Проверка валидности инвойса
+curl -X POST "https://api.telegram.org/bot<TOKEN>/createInvoiceLink" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Test","description":"Test product","payload":"test","provider_token":"","currency":"XTR","prices":[{"label":"Test","amount":1}]}'
+```
+
+#### **✅ Финальный чек-лист для TeleShop**
+```markdown
+## 🚀 Готовность к продакшену
+
+### Бот настройка:
+- [ ] Создан через @BotFather  
+- [ ] Настроен Main Mini App
+- [ ] Добавлены команды (/start, /help, /support)
+- [ ] Настроены платежные провайдеры
+- [ ] Загружен аватар и описание
+
+### Web App безопасность:
+- [ ] Валидация initData на сервере
+- [ ] HTTPS сертификат установлен
+- [ ] Токены в секретах, не в коде
+- [ ] Rate limiting настроен
+- [ ] Логирование безопасности
+
+### Функциональность:
+- [ ] Авторизация работает
+- [ ] Конструктор сохраняет данные  
+- [ ] Платежи тестированы (тест + живые)
+- [ ] Push уведомления настроены
+- [ ] Аналитика собирается
+
+### Performance:
+- [ ] Время загрузки < 3 сек
+- [ ] Адаптивный дизайн
+- [ ] Поддержка оффлайн (base64 fallbacks)
+- [ ] Кеширование API запросов
+
+### Мониторинг:
+- [ ] Error tracking (Sentry)
+- [ ] Логи структурированы
+- [ ] Метрики пользователей
+- [ ] Uptime мониторинг
+```
+
+---
+
+## 🎯 **ЗАКЛЮЧЕНИЕ**
+
+Этот comprehensive rules файл покрывает все аспекты работы с **Telegram Bot API** и **Web Apps** для проекта **TeleShop**. Используйте его как reference при разработке, отладке и масштабировании платформы.
+
+**🚀 Ключевые преимущества интеграции:**
+- 📱 **Нативный UX** в Telegram  
+- 🔐 **Автоматическая авторизация** пользователей
+- 💰 **Встроенные платежи** (Stripe + Stars)
+- 🎨 **Автоматическая темизация** под Telegram
+- 📊 **Rich интерфейсы** с Web технологиями
+- 🌐 **Cross-platform** поддержка
+
+**⚡ Быстрый старт для TeleShop разработчиков:**
+1. Изучите разделы 1-2 для понимания основ
+2. Используйте готовые примеры из раздела 5  
+3. Следуйте чек-листу безопасности из раздела 4
+4. Интегрируйте платежи по разделу 3
+
+**🔄 Поддержка актуальности:**
+Telegram Bot API активно развивается. Следите за обновлениями в @BotNews и обновляйте эту документацию при появлении новых версий API.
+
+---
+
+> **💡 Помните**: Telegram Mini Apps - это не просто веб-страницы в WebView. Это полноценная платформа для создания нативных пользовательских интерфейсов внутри Telegram с доступом к уникальным возможностям мессенджера!

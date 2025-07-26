@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Sidebar from '@/components/Sidebar';
 import { useBot } from '@/lib/contexts/BotContext';
+import { API_CONFIG } from '@/lib/config';
 import { StatsCardSkeleton, TableSkeleton, ContentLoader } from '@/components/LoadingStates';
 import {
   ClipboardDocumentListIcon,
@@ -46,7 +47,9 @@ export default function OrdersPage() {
       
       try {
         setLoading(true);
-        const response = await fetch(`/api/orders?shop_id=${selectedBot.id}`);
+        const response = await fetch(`${API_CONFIG.SECURE_URL}/orders?shop_id=${selectedBot.id}`, {
+          credentials: 'include',
+        });
         if (!response.ok) {
           throw new Error('Ошибка загрузки заказов');
         }

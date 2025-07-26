@@ -1,0 +1,13 @@
+{
+  "presets": [
+    [
+      "@babel/preset-env",
+      {
+        "targets": {
+          "browsers": ["iOS >= 10", "Android >= 5", "last 2 versions"]
+        }
+      }
+    ],
+    "@babel/preset-react"
+  ]
+} 

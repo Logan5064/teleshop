@@ -1,7 +1,19 @@
+# TeleShop Docker Compose - Production Ready
 version: '3.8'
 
-# TeleShop Docker Compose - Production Ready
-# Deploy with SSH key authentication
+# Определяем секреты
+secrets:
+  database_url:
+    file: ./secrets/database_url.txt
+  telegram_token:
+    file: ./secrets/telegram_token.txt
+  admin_password:
+    file: ./secrets/admin_password.txt
+  s3_access_key:
+    file: ./secrets/s3_access_key.txt
+  s3_secret_key:
+    file: ./secrets/s3_secret_key.txt
+
 services:
   # Backend FastAPI сервер
   backend:
@@ -15,6 +27,20 @@ services:
       - NODE_ENV=production
       - PYTHONPATH=/app/main:/app/config
       - PYTHONUNBUFFERED=1
+      - AUTH_CODE_LIFETIME_MINUTES=30
+      - API_BASE_URL=http://localhost:8000
+      - WEB_APP_URL=http://localhost:3000
+      - CORS_ORIGINS=["http://localhost:3000","http://localhost:3001","http://localhost:8000"]
+      # S3 Configuration (Beget Cloud Storage)
+      - S3_ENDPOINT=https://s3.ru1.storage.beget.cloud
+      - S3_BUCKET=1f406618ba2b-morbid-gwen
+      - S3_REGION=ru1
+    secrets:
+      - database_url
+      - telegram_token
+      - admin_password
+      - s3_access_key
+      - s3_secret_key
     volumes:
       - backend_logs:/app/logs
     restart: unless-stopped
@@ -24,26 +50,83 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
+    networks:
+      - teleshop
 
-  # Auth Bot для получения кодов авторизации
+  # Auth Bot для получения кодов авторизации (использует тот же образ)
   auth-bot:
-    build:
-      context: ./05-server-launchers
-      dockerfile: Dockerfile
+    image: sitetest-backend:latest  # Используем уже собранный образ backend
     container_name: teleshop-auth-bot
     environment:
       - NODE_ENV=production
       - PYTHONPATH=/app/main:/app/config
       - PYTHONUNBUFFERED=1
+      - AUTH_CODE_LIFETIME_MINUTES=30
+    secrets:
+      - database_url
+      - telegram_token
+      - admin_password
     working_dir: /app/bots
     command: ["python", "auth_bot.py"]
-    volumes:
-      - backend_logs:/app/logs
     restart: unless-stopped
     depends_on:
       - backend
+    networks:
+      - teleshop
 
-  # Frontend Next.js приложение  
+  # WebApp-Bot Service - Управление ботами и генерация WebApp
+  webapp-bot-service:
+    build:
+      context: ./webapp-bot-service
+      dockerfile: Dockerfile
+    container_name: teleshop-webapp-bot
+    ports:
+      - "8001:8001"
+    volumes:
+      # Hot reload для разработки
+      - ./webapp-bot-service:/app
+    environment:
+      - NODE_ENV=production
+      - PYTHONUNBUFFERED=1
+      - SERVICE_PORT=8001
+      - LOG_LEVEL=INFO
+      - REDIS_URL=redis://redis:6379/0
+      - CORE_API_URL=http://backend:8000
+      - CORE_API_TIMEOUT=30
+    secrets:
+      - database_url
+    depends_on:
+      - backend
+      - redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - teleshop
+
+  # Redis для кэширования WebApp
+  redis:
+    image: redis:7-alpine
+    container_name: teleshop-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - teleshop
+
+  # Frontend Next.js Dashboard
   frontend:
     build:
       context: ./01-user-dashboard
@@ -54,20 +137,27 @@ services:
     environment:
       - NODE_ENV=production
       - NEXT_TELEMETRY_DISABLED=1
+      - API_BASE_URL=http://backend:8000
     depends_on:
       - backend
-      - auth-bot
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
+    networks:
+      - teleshop
 
+# Volumes
 volumes:
   backend_logs:
+    driver: local
+  redis_data:
+    driver: local
 
+# Networks
 networks:
-  default:
-    name: teleshop-network 
+  teleshop:
+    driver: bridge 

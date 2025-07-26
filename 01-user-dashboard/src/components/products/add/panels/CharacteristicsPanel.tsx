@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { 
   Squares2X2Icon,
   PlusIcon,
-  TrashIcon
+  TrashIcon,
+  LightBulbIcon,
+  TagIcon
 } from '@heroicons/react/24/outline';
 
 interface CharacteristicsPanelProps {
@@ -80,7 +82,7 @@ export const CharacteristicsPanel = ({
     setProductForm(prev => ({
       ...prev,
       selectedCharacteristics: Object.fromEntries(
-        Object.entries(prev.selectedCharacteristics).filter(([id]) => id !== characteristicId)
+        Object.entries(prev.selectedCharacteristics || {}).filter(([id]) => id !== characteristicId)
       )
     }));
   };
@@ -172,7 +174,7 @@ export const CharacteristicsPanel = ({
     }
 
     // Кастомные свойства
-    Object.entries(productForm.selectedCharacteristics).forEach(([charId, valueId]) => {
+    Object.entries(productForm.selectedCharacteristics || {}).forEach(([charId, valueId]) => {
       const characteristic = characteristicsLibrary.find(c => c.id === charId);
       const value = characteristic?.values.find((v: any) => v.id === valueId);
       
@@ -195,7 +197,7 @@ export const CharacteristicsPanel = ({
       // Удаляем атрибут (созданный кнопкой "Создать вариации")
       setProductForm(prev => ({
         ...prev,
-        attributes: prev.attributes.filter((attr: any) => attr.id !== propertyId)
+        attributes: (prev.attributes || []).filter((attr: any) => attr.id !== propertyId)
       }));
     } else {
       // Удаляем модульное свойство
@@ -213,60 +215,84 @@ export const CharacteristicsPanel = ({
 
   return (
     <div className="space-y-6 pb-8">
+      {/* Информационный блок */}
+      <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-6">
+        <div className="flex items-start gap-3">
+          <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+            <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 000 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <div>
+            <h4 className="font-medium text-purple-800 mb-1">🎨 Кастомные свойства</h4>
+            <p className="text-sm text-purple-700">
+              Создайте собственные характеристики для товара (например: "Мощность", "Объем", "Вкус"). 
+              Эти характеристики можно использовать для создания вариаций товара с разными свойствами.
+            </p>
+          </div>
+        </div>
+      </div>
       <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-6">
-        <h3 className="text-lg font-semibold text-emerald-900 mb-2">📋 Кастомные свойства</h3>
+        <div className="flex items-center gap-2 mb-2">
+          <Squares2X2Icon className="w-5 h-5 text-emerald-600" />
+          <h3 className="text-lg font-semibold text-emerald-900">Кастомные свойства</h3>
+        </div>
         <p className="text-sm text-emerald-700 mb-3">
           Создайте уникальные характеристики один раз и используйте их для всех товаров. 
           Например: создайте "Бренд" со значениями Apple, Samsung, Xiaomi, а потом для каждого товара выбирайте нужный бренд.
         </p>
         <div className="bg-emerald-100 rounded-lg p-3">
-          <p className="text-xs text-emerald-800">
-            💡 <strong>Как это работает:</strong> Создайте характеристику → Добавьте возможные значения → Выберите нужные для этого товара
-          </p>
+          <div className="flex items-start gap-2">
+            <LightBulbIcon className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+            <p className="text-xs text-emerald-800">
+              <strong>Как это работает:</strong> Создайте характеристику → Добавьте возможные значения → Выберите нужные для этого товара
+            </p>
+          </div>
         </div>
       </div>
 
       {/* Управление справочником характеристик */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h4 className="text-lg font-semibold text-gray-800">Мои характеристики</h4>
-            <p className="text-sm text-gray-600">Создавайте и управляйте характеристиками для товаров</p>
-          </div>
+      <div className="bg-gray-50 border border-gray-200 rounded-xl p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h4 className="text-lg font-semibold text-gray-800">Справочник характеристик</h4>
           <button
-            onClick={() => setShowCreateCharacteristic(!showCreateCharacteristic)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
+            onClick={() => setShowCreateCharacteristic(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
             <PlusIcon className="w-4 h-4" />
-            Создать характеристику
+            Создать новую
           </button>
         </div>
 
-        {/* Форма создания новой характеристики */}
+        {/* Создание новой характеристики */}
         {showCreateCharacteristic && (
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-            <h5 className="font-medium text-gray-800 mb-3">Новая характеристика</h5>
-            <div className="space-y-3">
+          <div className="bg-white border border-gray-200 rounded-xl p-6 mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <h5 className="text-lg font-semibold text-gray-800">Создание новой характеристики</h5>
+              <button
+                onClick={() => setShowCreateCharacteristic(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Название характеристики</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Название характеристики</label>
                 <input
                   type="text"
                   value={newCharacteristic.name}
                   onChange={(e) => setNewCharacteristic(prev => ({ ...prev, name: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                  placeholder="Например: Бренд, Материал, Размер экрана"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Например: Бренд"
                 />
               </div>
+
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-medium text-gray-700">Возможные значения</label>
-                  <button
-                    onClick={addValueToNewCharacteristic}
-                    className="text-emerald-600 hover:text-emerald-700 text-sm font-medium"
-                  >
-                    + Добавить значение
-                  </button>
-                </div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Возможные значения</label>
                 <div className="space-y-2">
                   {newCharacteristic.values.map((value, index) => (
                     <div key={index} className="flex items-center gap-2">
@@ -274,44 +300,48 @@ export const CharacteristicsPanel = ({
                         type="text"
                         value={value}
                         onChange={(e) => updateNewCharacteristicValue(index, e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                        placeholder="Например: Apple, Samsung, Xiaomi"
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Например: Apple"
                       />
-                      {newCharacteristic.values.length > 1 && (
-                        <button
-                          onClick={() => removeValueFromNewCharacteristic(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                        >
-                          <TrashIcon className="w-4 h-4" />
-                        </button>
-                      )}
+                      <button
+                        onClick={() => removeValueFromNewCharacteristic(index)}
+                        className="p-2 text-red-500 hover:bg-red-50 rounded"
+                        disabled={newCharacteristic.values.length === 1}
+                      >
+                        <TrashIcon className="w-4 h-4" />
+                      </button>
                     </div>
                   ))}
+                  <button
+                    onClick={addValueToNewCharacteristic}
+                    className="flex items-center gap-2 px-3 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                  >
+                    <PlusIcon className="w-4 h-4" />
+                    Добавить значение
+                  </button>
                 </div>
               </div>
-              <div className="flex items-center gap-3 pt-2">
+
+              <div className="flex justify-end gap-3">
                 <button
-                  onClick={createCharacteristic}
-                  disabled={!newCharacteristic.name.trim() || newCharacteristic.values.filter(v => v.trim()).length === 0}
-                  className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
-                >
-                  Создать характеристику
-                </button>
-                <button
-                  onClick={() => {
-                    setShowCreateCharacteristic(false);
-                    setNewCharacteristic({ name: '', values: [''] });
-                  }}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  onClick={() => setShowCreateCharacteristic(false)}
+                  className="px-4 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
                 >
                   Отмена
+                </button>
+                <button
+                  onClick={createCharacteristic}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  disabled={!newCharacteristic.name.trim()}
+                >
+                  Создать
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* Список существующих характеристик */}
+        {/* Существующие характеристики */}
         {characteristicsLibrary.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {characteristicsLibrary.map((characteristic) => (
@@ -345,27 +375,21 @@ export const CharacteristicsPanel = ({
             ))}
           </div>
         ) : (
-          <div className="text-center py-8 border-2 border-dashed border-gray-300 rounded-xl">
-            <div className="space-y-3">
-              <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto">
-                <Squares2X2Icon className="w-8 h-8 text-gray-400" />
-              </div>
-              <div>
-                <h3 className="text-sm font-medium text-gray-700">Создайте первую характеристику</h3>
-                <p className="text-xs text-gray-500 mt-1">
-                  Например: Бренд, Материал, Размер экрана, Операционная система
-                </p>
-              </div>
-            </div>
+          <div className="text-center py-8 text-gray-500">
+            <p>Нет созданных характеристик</p>
+            <p className="text-sm">Создайте первую характеристику нажав кнопку выше</p>
           </div>
         )}
       </div>
 
-      {/* Выбор характеристик для текущего товара */}
+      {/* Выбор характеристик для товара */}
       {characteristicsLibrary.length > 0 && (
         <div className="border-t border-gray-200 pt-6">
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
-            <h4 className="text-lg font-semibold text-blue-900 mb-2">🏷️ Характеристики этого товара</h4>
+            <div className="flex items-center gap-2 mb-2">
+              <TagIcon className="w-5 h-5 text-blue-600" />
+              <h4 className="text-lg font-semibold text-blue-900">Характеристики этого товара</h4>
+            </div>
             <p className="text-sm text-blue-700">
               Выберите какие характеристики применимы к этому товару и укажите их значения
             </p>
@@ -373,93 +397,38 @@ export const CharacteristicsPanel = ({
 
           <div className="space-y-4">
             {characteristicsLibrary.map((characteristic) => {
-              const isSelected = characteristic.id in productForm.selectedCharacteristics;
-              const selectedValue = productForm.selectedCharacteristics[characteristic.id];
-              
+              const selectedCharacteristics = productForm.selectedCharacteristics || {};
+              const isSelected = characteristic.id in selectedCharacteristics;
+              const selectedValue = selectedCharacteristics[characteristic.id];
+
               return (
-                <div 
-                  key={characteristic.id} 
-                  className="bg-white border border-gray-200 rounded-xl p-4 hover:border-gray-300 transition-colors cursor-pointer" 
-                  style={{ pointerEvents: 'auto' }}
-                  onClick={(e) => {
-                    // Запасной клик по всему контейнеру
-                    if (e.target === e.currentTarget) {
-                      if (isSelected) {
-                        removeCharacteristicFromProduct(characteristic.id);
-                      } else {
-                        selectCharacteristic(characteristic.id, characteristic.values[0]?.id || '');
-                      }
-                    }
-                  }}
-                >
+                <div key={characteristic.id} className="bg-white border border-gray-200 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-3" style={{ pointerEvents: 'auto' }}>
+                    <div className="flex items-center gap-3">
                       <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
+                        onClick={() => {
                           if (isSelected) {
                             removeCharacteristicFromProduct(characteristic.id);
                           } else {
-                            // Выбираем первое значение по умолчанию
                             selectCharacteristic(characteristic.id, characteristic.values[0]?.id || '');
                           }
                         }}
-                        className={`font-medium transition-all duration-200 hover:scale-105 cursor-pointer relative z-10 px-3 py-2 rounded-lg border ${
+                        className={`font-medium transition-all duration-200 hover:scale-105 cursor-pointer px-3 py-2 rounded-lg border ${
                           isSelected 
                             ? 'text-blue-700 hover:text-blue-800 bg-blue-50 border-blue-200' 
                             : 'text-gray-800 hover:text-blue-600 hover:bg-gray-50 border-gray-200'
                         }`}
-                        style={{ pointerEvents: 'auto' }}
-                        type="button"
                       >
                         {isSelected ? '✓' : '○'} {characteristic.name}
                       </button>
                       {isSelected && (
-                        <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded font-medium animate-pulse">
+                        <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded font-medium">
                           Активно
                         </span>
                       )}
                     </div>
-                    {isSelected && (
-                      <div className="flex flex-wrap gap-2">
-                        {characteristic.values.map((value: any) => (
-                          <button
-                            key={value.id}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              selectCharacteristic(characteristic.id, value.id);
-                            }}
-                            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border ${
-                              selectedValue === value.id
-                                ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                                : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200 hover:border-gray-300'
-                            }`}
-                          >
-                            {value.name}
-                          </button>
-                        ))}
-                      </div>
-                    )}
                   </div>
-                  
-                  {!isSelected && (
-                    <div>
-                      <p className="text-xs text-gray-500 mb-2">Доступные значения:</p>
-                      <div className="flex flex-wrap gap-1">
-                        {characteristic.values.map((value: any) => (
-                          <span key={value.id} className="px-2 py-1 bg-gray-100 text-gray-500 text-xs rounded">
-                            {value.name}
-                          </span>
-                        ))}
-                      </div>
-                      <p className="text-xs text-gray-400 mt-2 flex items-center gap-1">
-                        👆 Кликните <strong>○ {characteristic.name}</strong> или в любое место этой области чтобы выбрать для этого товара
-                      </p>
-                    </div>
-                  )}
-                  
+
                   {isSelected && (
                     <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 mt-2 border border-blue-200">
                       <div className="flex items-center justify-between">
@@ -475,11 +444,7 @@ export const CharacteristicsPanel = ({
                           </div>
                         </div>
                         <button
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            removeCharacteristicFromProduct(characteristic.id);
-                          }}
+                          onClick={() => removeCharacteristicFromProduct(characteristic.id)}
                           className="text-blue-600 hover:text-blue-800 text-xs font-medium hover:bg-blue-100 px-2 py-1 rounded transition-colors"
                         >
                           Отменить
@@ -510,7 +475,7 @@ export const CharacteristicsPanel = ({
                   </div>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {allProperties.map((property) => (
                     <div 
                       key={property.id} 
@@ -540,6 +505,7 @@ export const CharacteristicsPanel = ({
                             </span>
                           </div>
                         </div>
+                        
                         <button
                           onClick={() => {
                             if (property.type === 'custom') {
@@ -560,28 +526,29 @@ export const CharacteristicsPanel = ({
                   ))}
                 </div>
                 
-                {allProperties.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-gray-200">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm text-gray-600">
-                        Все эти свойства будут показаны покупателям
-                      </p>
-                      <div className="flex items-center gap-3">
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-gray-600">
+                      Все эти свойства будут показаны покупателям
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-1">
+                        <LightBulbIcon className="w-4 h-4 text-gray-400" />
                         <span className="text-xs text-gray-500">
-                          💡 Базовые настраиваются в первой вкладке
+                          Базовые настраиваются в первой вкладке
                         </span>
-                        {Object.keys(productForm.selectedCharacteristics).length > 0 && (
-                          <button
-                            onClick={() => setProductForm(prev => ({ ...prev, selectedCharacteristics: {} }))}
-                            className="text-sm text-red-600 hover:text-red-700 font-medium hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors"
-                          >
-                            Очистить кастомные
-                          </button>
-                        )}
                       </div>
+                      {Object.keys(productForm.selectedCharacteristics).length > 0 && (
+                        <button
+                          onClick={() => setProductForm(prev => ({ ...prev, selectedCharacteristics: {} }))}
+                          className="text-sm text-red-600 hover:text-red-700 font-medium hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors"
+                        >
+                          Очистить кастомные
+                        </button>
+                      )}
                     </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })()}

@@ -2,27 +2,42 @@ import os
 import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
-from random import randint
+from typing import Dict, Optional
 from dotenv import load_dotenv
+from sqlalchemy import Column, Integer, String, DateTime, Boolean, create_engine, text
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from sqlalchemy import select, Column, Integer, String, DateTime, Boolean
-from sqlalchemy.orm import declarative_base
+import secrets
+import string
 
-# --- Загрузка переменных окружения ---
-current_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.dirname(os.path.dirname(current_dir))
+# Функция для чтения Docker секретов
+def read_secret(secret_name: str) -> Optional[str]:
+    """Читает секрет из файла Docker Compose или переменной окружения"""
+    secret_file = f"/run/secrets/{secret_name}"
+    if os.path.exists(secret_file):
+        with open(secret_file, 'r') as f:
+            return f.read().strip()
+    return os.getenv(secret_name.upper())
 
-auth_config_path = os.path.join(project_root, "05-server-launchers", "config", "shared", "config", "auth_config.env")
-db_config_path = os.path.join(project_root, "05-server-launchers", "config", "shared", "config", "database.env")
+# Загрузка конфигурации из файлов
+auth_config_path = os.path.join(os.path.dirname(__file__), '..', 'config', 'shared', 'config', 'auth_config.env')
+db_config_path = os.path.join(os.path.dirname(__file__), '..', 'config', 'shared', 'config', 'database.env')
 
 load_dotenv(auth_config_path)
 load_dotenv(db_config_path)
 
 # --- Конфигурация ---
-BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-raw_url = os.getenv("DATABASE_URL")
+BOT_TOKEN = read_secret("telegram_token") or os.getenv("TELEGRAM_BOT_TOKEN")
+raw_url = read_secret("database_url") or os.getenv("DATABASE_URL")
+
+if not BOT_TOKEN:
+    raise ValueError("TELEGRAM_BOT_TOKEN не найден ни в секретах, ни в переменных окружения")
+if not raw_url:
+    raise ValueError("DATABASE_URL не найден ни в секретах, ни в переменных окружения")
+
 # Заменяем postgresql на postgresql+asyncpg и экранируем специальные символы в пароле
 DATABASE_URL = raw_url.replace("postgresql://", "postgresql+asyncpg://").replace("&", "%26")
 CODE_TTL_MINUTES = int(os.getenv("AUTH_CODE_LIFETIME_MINUTES", 30))
@@ -53,7 +68,7 @@ AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False, class_=As
 
 # --- Генерация кода ---
 def generate_code() -> str:
-    return f"{randint(100000, 999999)}"
+    return f"{secrets.randbelow(900000) + 100000}" # Используем secrets.randbelow для генерации числа
 
 # --- Создание кода в БД ---
 async def create_temp_code(telegram_id: str, telegram_data: dict) -> str:
@@ -61,7 +76,7 @@ async def create_temp_code(telegram_id: str, telegram_data: dict) -> str:
     expires_at = datetime.now(timezone.utc) + timedelta(minutes=CODE_TTL_MINUTES)
     async with AsyncSessionLocal() as session:
         # Проверяем уникальность кода
-        while await session.scalar(select(AuthCode).where(AuthCode.code == code)):
+        while await session.scalar(text("SELECT 1 FROM auth_codes WHERE code = :code").bindparams(code=code)):
             code = generate_code()
         auth_code = AuthCode(
             code=code,

@@ -539,6 +539,22 @@
   @apply w-12 h-8 border border-gray-300 rounded-lg cursor-pointer;
 }
 
+.settings-checkbox-label {
+  @apply flex items-center gap-3 text-sm text-gray-700 cursor-pointer;
+}
+
+.settings-subsection {
+  @apply mb-6 p-4 bg-gray-50/50 rounded-xl border border-gray-200/50;
+}
+
+.settings-subsection-title {
+  @apply text-base font-medium text-gray-800 mb-3 flex items-center gap-2;
+}
+
+.settings-feature {
+  @apply mb-4 p-3 bg-white/80 rounded-lg border border-gray-200/30;
+}
+
 .blocks-list {
   @apply space-y-2;
 }
@@ -759,10 +775,61 @@
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+} 
+
+/* Стили для прозрачности блоков при глобальном фоне */
+.telegram-screen.has-global-background .preview-block {
+  background-color: transparent !important;
+}
+
+.telegram-screen.has-global-background .bg-white {
+  background-color: transparent !important;
+}
+
+.telegram-screen.has-global-background [style*="backgroundColor"] {
+  background-color: transparent !important;
+}
+
+/* Делаем блоки полупрозрачными чтобы фон просвечивал */
+.telegram-screen.has-global-background .preview-block {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(1px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+} 
+
+/* Bottom Navigation Styles - для фиксированного меню как в реальных приложениях */
+.bottom-navigation-menu {
+  width: 100% !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  background-color: var(--tg-theme-bg-color);
+  border-top: 1px solid var(--tg-theme-section-separator-color);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Адаптация всех типов меню для bottom navigation */
+.bottom-navigation-menu .floating-menu,
+.bottom-navigation-menu .wave-menu,
+.bottom-navigation-menu .segmented-menu,
+.bottom-navigation-menu .animated-menu,
+.bottom-navigation-menu .shadow-menu,
+.bottom-navigation-menu .glow-menu {
+  width: 100%;
+  border-radius: 0;
+  margin: 0;
+  max-width: none;
+}
+
+/* Убираем лишние скругления для full-width меню */
+.bottom-navigation-menu > div {
+  border-radius: 0 !important;
+}
+
+/* Улучшение видимости в dark mode */
+[data-tg-theme="dark"] .bottom-navigation-menu {
+  background-color: var(--tg-theme-secondary-bg-color);
+  border-top-color: rgba(255, 255, 255, 0.1);
 } 

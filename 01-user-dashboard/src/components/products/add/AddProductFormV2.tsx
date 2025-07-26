@@ -17,8 +17,9 @@ import ProductModules from './modules/ProductModules';
 import { ProductTypeModulesV2 } from './modules/ProductTypeModulesV2';
 import { BasicInfoPanel } from './panels/BasicInfoPanel';
 import { CharacteristicsPanel } from './panels/CharacteristicsPanel';
-import { PricingPanel } from './panels/PricingPanel';
-import { StatusPanel } from './panels/StatusPanel';
+import { VariationsPanel } from './panels/VariationsPanel';
+import { PricingStatusPanel } from './panels/PricingStatusPanel';
+import { API_CONFIG } from '@/lib/config';
 import {
   ArrowLeftIcon,
   InformationCircleIcon,
@@ -79,6 +80,8 @@ interface ExtendedProductForm extends ProductForm {
   clothingSizes: string[];
   shoeSizes: number[];
   color: string;
+  selectedColors: string[];
+  selectedMaterials: string[];
   unit: string;
   stockType: string;
   downloadLink: string;
@@ -91,14 +94,39 @@ interface ExtendedProductForm extends ProductForm {
   duration: string;
   ageRestrictions: string;
   subscriptionFeatures: string[];
+  
+  // Гибкая система продаж
+  altQuantity?: number;
+  altPrice?: number;
+  
+  // Продвинутое ценообразование через характеристики
+  characteristicPrices?: Record<string, Record<string, number>>;
+  
+  // Кастомные цены
+  customPrices?: Array<{
+    id: string;
+    label: string;
+    price: number;
+    quantity: number;
+  }>;
+  useCustomPricing?: boolean;
+  
+  // Дополнительные поля для изображений
+  image_previews?: string[];
+  image_files?: File[];
+  image_preview?: string | null;
+  image_file?: File | null;
+  category_id?: number | null;
 }
 
 interface AddProductFormProps {
   onSave: (productData: any) => void;
   onCancel: () => void;
+  initialProduct?: any;
+  isEditing?: boolean;
 }
 
-export default function AddProductFormV2({ onSave, onCancel }: AddProductFormProps) {
+export default function AddProductFormV2({ onSave, onCancel, initialProduct, isEditing = false }: AddProductFormProps) {
   const [activeTab, setActiveTab] = useState(0);
   
   // Состояние формы товара - соответствует интерфейсу ProductForm
@@ -112,6 +140,12 @@ export default function AddProductFormV2({ onSave, onCancel }: AddProductFormPro
     category: '',
     tags: [] as string[],
     images: [] as string[],
+    
+    // Дополнительные поля для множественных изображений
+    image_previews: [] as string[],
+    image_files: [] as File[],
+    image_preview: null as string | null,
+    image_file: null as File | null,
     
     // Характеристики  
     attributes: [] as ProductAttribute[],
@@ -200,6 +234,8 @@ export default function AddProductFormV2({ onSave, onCancel }: AddProductFormPro
     clothingSizes: [] as string[],
     shoeSizes: [] as number[],
     color: '',
+    selectedColors: [] as string[],
+    selectedMaterials: [] as string[],
     unit: 'штука',
     stockType: 'limited',
     downloadLink: '',
@@ -211,32 +247,27 @@ export default function AddProductFormV2({ onSave, onCancel }: AddProductFormPro
     venue: '',
     duration: '',
     ageRestrictions: '',
-    subscriptionFeatures: [] as string[]
+    subscriptionFeatures: [] as string[],
+    
+    // Гибкая система продаж
+    altQuantity: 1,
+    altPrice: 0,
+    
+    // Продвинутое ценообразование через характеристики
+    characteristicPrices: {} as Record<string, Record<string, number>>,
+    
+    // Кастомные цены
+    customPrices: [] as Array<{
+      id: string;
+      label: string;
+      price: number;
+      quantity: number;
+    }>,
+    useCustomPricing: false
   });
 
-  // Справочник характеристик (в реальном приложении это будет из API)
-  const [characteristicsLibrary, setCharacteristicsLibrary] = useState([
-    {
-      id: 'brand',
-      name: 'Бренд',
-      values: [
-        { id: 'apple', name: 'Apple' },
-        { id: 'samsung', name: 'Samsung' },
-        { id: 'xiaomi', name: 'Xiaomi' },
-        { id: 'huawei', name: 'Huawei' }
-      ]
-    },
-    {
-      id: 'color',
-      name: 'Основной цвет',
-      values: [
-        { id: 'black', name: 'Черный' },
-        { id: 'white', name: 'Белый' },
-        { id: 'blue', name: 'Синий' },
-        { id: 'red', name: 'Красный' }
-      ]
-    }
-  ]);
+  // Справочник характеристик (пустой массив, пользователь создает характеристики сам)
+  const [characteristicsLibrary, setCharacteristicsLibrary] = useState<any[]>([]);
 
   // Типы товаров
   const productTypes = [
@@ -287,6 +318,185 @@ export default function AddProductFormV2({ onSave, onCancel }: AddProductFormPro
   // Функции для работы с вариациями
   const generateId = () => Math.random().toString(36).substr(2, 9);
 
+  // Инициализация формы при редактировании
+  useEffect(() => {
+    if (isEditing && initialProduct) {
+      console.log('🔄 Загружаем данные товара для редактирования:', initialProduct);
+      
+      // Определяем, какие модули нужно включить на основе данных
+      const activeModules = {
+        clothingSizes: !!(initialProduct.clothing_sizes && initialProduct.clothing_sizes.length > 0),
+        shoeSizes: !!(initialProduct.shoe_sizes && initialProduct.shoe_sizes.length > 0),
+        weight: !!(initialProduct.weight && initialProduct.weight > 0),
+        dimensions: !!(initialProduct.dimensions_length > 0 || initialProduct.dimensions_width > 0 || initialProduct.dimensions_height > 0),
+        colors: !!(initialProduct.color),
+        materials: !!(initialProduct.material),
+        condition: !!(initialProduct.condition && initialProduct.condition !== 'new'),
+        warranty: !!(initialProduct.warranty_months && initialProduct.warranty_months > 0),
+        fileSize: !!(initialProduct.file_size && initialProduct.file_size > 0),
+        fileFormat: !!(initialProduct.file_format),
+        accessDuration: !!(initialProduct.access_duration && initialProduct.access_duration > 0),
+        calories: !!(initialProduct.calories && initialProduct.calories > 0),
+        spiciness: !!(initialProduct.spiciness && initialProduct.spiciness !== 'mild'),
+        cookingTime: !!(initialProduct.cooking_time && initialProduct.cooking_time > 0),
+        serviceDuration: !!(initialProduct.service_duration && initialProduct.service_duration > 0),
+        serviceLocation: !!(initialProduct.venue),
+        eventDate: false,
+        eventTime: false,
+        ageRestrictions: !!(initialProduct.age_restrictions),
+        subscriptionType: false,
+        autoRenewal: false
+      };
+
+      setProductForm(prev => ({
+        ...prev,
+        // Основная информация
+        name: initialProduct.name || '',
+        description: initialProduct.description || '',
+        price: initialProduct.price || 0,
+        oldPrice: initialProduct.old_price || 0,
+        currency: initialProduct.currency || 'RUB',
+        category_id: initialProduct.category_id || null,
+        sku: initialProduct.sku || '',
+        brand: initialProduct.brand || '',
+        productType: initialProduct.product_type || 'physical',
+        tags: initialProduct.tags || [],
+        unit: initialProduct.unit || 'штука',
+        
+        // Физические товары
+        weight: initialProduct.weight || 0,
+        weightUnit: initialProduct.weight_unit || 'kg',
+        dimensions: {
+          length: initialProduct.dimensions_length || 0,
+          width: initialProduct.dimensions_width || 0,
+          height: initialProduct.dimensions_height || 0,
+          unit: initialProduct.dimensions_unit || 'cm'
+        },
+        condition: initialProduct.condition || 'new',
+        warrantyMonths: initialProduct.warranty_months || 0,
+        material: initialProduct.material || '',
+        clothingSizes: initialProduct.clothing_sizes || [],
+        shoeSizes: initialProduct.shoe_sizes || [],
+        color: initialProduct.color || '',
+        selectedColors: initialProduct.selected_colors || [],
+        selectedMaterials: initialProduct.selected_materials || [],
+        
+        // Цифровые товары
+        fileSize: initialProduct.file_size || 0,
+        fileSizeUnit: initialProduct.file_size_unit || 'MB',
+        fileFormat: initialProduct.file_format || '',
+        accessDuration: initialProduct.access_duration || 0,
+        downloadLink: initialProduct.download_link || '',
+        systemRequirements: initialProduct.system_requirements || '',
+        
+        // Еда
+        calories: initialProduct.calories || 0,
+        spiciness: initialProduct.spiciness || 'mild',
+        cookingTime: initialProduct.cooking_time || 0,
+        ingredients: initialProduct.ingredients || [],
+        allergens: initialProduct.allergens || [],
+        portionWeight: initialProduct.portion_weight || '',
+        
+        // Услуги
+        serviceDuration: initialProduct.service_duration || 0,
+        serviceDurationUnit: initialProduct.service_duration_unit || 'minutes',
+        requirements: initialProduct.requirements || '',
+        included: initialProduct.included || '',
+        venue: initialProduct.venue || '',
+        duration: initialProduct.duration || '',
+        ageRestrictions: initialProduct.age_restrictions || '',
+        
+        // Подписки
+        subscriptionFeatures: initialProduct.subscription_features || [],
+        
+        // Статусы
+        isActive: initialProduct.is_active !== undefined ? initialProduct.is_active : true,
+        isDigital: initialProduct.is_digital || false,
+        isNew: initialProduct.is_new || false,
+        isPopular: initialProduct.is_popular || false,
+        isOnOrder: initialProduct.is_on_order || false,
+        inStock: initialProduct.in_stock !== undefined ? initialProduct.in_stock : true,
+        stockType: initialProduct.stock_type || 'limited',
+        stockQuantity: initialProduct.stock_quantity || 0,
+        quantity: initialProduct.stock_quantity || 0,
+        hasVariants: initialProduct.has_variants || false,
+        hasVariations: initialProduct.has_variations || false,
+        attributes: initialProduct.attributes || [],
+        
+        // Включаем модули на основе данных
+        modules: activeModules,
+        
+        // Гибкая система продаж
+        altQuantity: initialProduct.alt_quantity || 1,
+        altPrice: initialProduct.alt_price || 0,
+        
+        // Продвинутое ценообразование через характеристики
+        characteristicPrices: initialProduct.characteristic_prices || {},
+        
+        // Кастомные цены
+        customPrices: initialProduct.custom_prices || [],
+        
+        // Изображения
+        image_previews: [],
+        image_files: [],
+        image_preview: null,
+        image_file: null
+      }));
+      
+      console.log('✅ Включены модули:', activeModules);
+      
+      // Загружаем все изображения товара
+      loadProductImages(initialProduct.id);
+    }
+  }, [isEditing, initialProduct]);
+
+  // Функция для загрузки всех изображений товара
+  const loadProductImages = async (productId: number) => {
+    try {
+      const response = await fetch(`${API_CONFIG.SECURE_URL}/products/${productId}/images`, {
+        credentials: 'include',
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log('🖼️ Загружены изображения товара:', data);
+        
+        setProductForm(prev => ({
+          ...prev,
+          image_previews: data.images || [],
+          images: data.images || [], // Обновляем основной массив images
+          image_files: [],
+          image_preview: data.main_image || null,
+          image_file: null
+        }));
+      } else {
+        console.error('❌ Ошибка загрузки изображений товара');
+        // Fallback к одному изображению из БД
+        const fallbackImages = initialProduct.image_url ? [initialProduct.image_url] : [];
+        setProductForm(prev => ({
+          ...prev,
+          image_previews: fallbackImages,
+          images: fallbackImages, // Обновляем основной массив images
+          image_files: [],
+          image_preview: initialProduct.image_url || null,
+          image_file: null
+        }));
+      }
+    } catch (error) {
+      console.error('❌ Ошибка загрузки изображений товара:', error);
+      // Fallback к одному изображению из БД
+      const fallbackImages = initialProduct.image_url ? [initialProduct.image_url] : [];
+      setProductForm(prev => ({
+        ...prev,
+        image_previews: fallbackImages,
+        images: fallbackImages, // Обновляем основной массив images
+        image_files: [],
+        image_preview: initialProduct.image_url || null,
+        image_file: null
+      }));
+    }
+  };
+
   // Адаптер для совместимости с ProductFormUpdater
   const productFormUpdater = (updater: (prev: ProductForm) => ProductForm) => {
     setProductForm(prevExtended => {
@@ -332,7 +542,26 @@ export default function AddProductFormV2({ onSave, onCancel }: AddProductFormPro
   };
 
   const handleSave = () => {
-    onSave(productForm);
+    // Добавляем данные изображения к форме
+    const productDataWithImage = {
+      ...productForm,
+      image_files: productForm.image_files || [],
+      image_file: productForm.image_file, // Сохраняем для совместимости
+      image_url: productForm.image_preview,
+      
+      // Включаем новые поля для гибкого ценообразования
+      altQuantity: productForm.altQuantity || 1,
+      altPrice: productForm.altPrice || 0,
+      characteristicPrices: productForm.characteristicPrices || {},
+      customPrices: productForm.customPrices || [],
+      
+      // Поля для вариаций
+      hasVariations: productForm.hasVariations || false,
+      variations: productForm.variations || [],
+      selectedColors: productForm.selectedColors || [],
+      selectedMaterials: productForm.selectedMaterials || []
+    };
+    onSave(productDataWithImage);
   };
 
   return (
@@ -352,15 +581,17 @@ export default function AddProductFormV2({ onSave, onCancel }: AddProductFormPro
         </div>
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={onCancel}
             className="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50 transition-all duration-200"
           >
             Отмена
           </button>
           <button
+            type="button"
             onClick={handleSave}
-            className="px-6 py-3 bg-gray-700 text-white rounded-xl font-medium hover:bg-gray-800 transition-all duration-200 shadow-sm hover:shadow-md"
-            disabled={!productForm.name || !productForm.price}
+            className="px-6 py-3 bg-gray-700 text-white rounded-xl font-medium hover:bg-gray-800 transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={!productForm.name || !productForm.price || !productForm.category_id}
           >
             Сохранить товар
           </button>
@@ -420,8 +651,8 @@ export default function AddProductFormV2({ onSave, onCancel }: AddProductFormPro
                 { name: 'Основное', icon: InformationCircleIcon },
                 { name: 'Базовые свойства', icon: CogIcon },
                 { name: 'Кастомные свойства', icon: Squares2X2Icon },
-                { name: 'Цены', icon: CurrencyDollarIcon },
-                { name: 'Статусы', icon: TagIcon }
+                { name: 'Вариации', icon: CubeIcon },
+                { name: 'Цены и статусы', icon: CurrencyDollarIcon }
               ].map((tab, index) => (
                 <Tab
                   key={tab.name}
@@ -478,17 +709,19 @@ export default function AddProductFormV2({ onSave, onCancel }: AddProductFormPro
                 />
               </Tab.Panel>
 
-              {/* Цены */}
+              {/* Вариации */}
               <Tab.Panel>
-                <PricingPanel 
+                <VariationsPanel 
                   productForm={productForm}
-                  setProductForm={productFormUpdater}
+                  setProductForm={setProductForm}
+                  characteristicsLibrary={characteristicsLibrary}
+                  generateId={generateId}
                 />
               </Tab.Panel>
 
-              {/* Статусы */}
+              {/* Цены и статусы */}
               <Tab.Panel>
-                <StatusPanel 
+                <PricingStatusPanel 
                   productForm={productForm}
                   setProductForm={productFormUpdater}
                 />

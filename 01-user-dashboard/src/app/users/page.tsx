@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import Sidebar from '@/components/Sidebar';
 import { useBot } from '@/lib/contexts/BotContext';
 import { BotSubscriber } from '@/types';
+import { API_CONFIG } from '@/lib/config';
 import {
   UsersIcon,
   UserPlusIcon,
@@ -39,7 +40,9 @@ export default function UsersPage() {
     setError(null);
     
     try {
-      const response = await fetch(`/api/bot-users?shop_id=${selectedBot.id}`);
+      const response = await fetch(`${API_CONFIG.SECURE_URL}/bot-users?shop_id=${selectedBot.id}`, {
+        credentials: 'include', // Передаем cookies для аутентификации
+      });
       if (!response.ok) {
         throw new Error('Ошибка загрузки подписчиков');
       }

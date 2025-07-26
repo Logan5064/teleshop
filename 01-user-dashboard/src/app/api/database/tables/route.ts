@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getAllTables, getTableStructure, getTableData } from '@/lib/database';
 
+// Принудительно делаем route динамическим
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     console.log('🔍 Connecting to database...');

@@ -4,9 +4,9 @@ import { Pool } from 'pg';
 const pool = new Pool({
   host: 'ladixoofilad.beget.app',
   port: 5432,
-  database: 'ladixoofilad_teleshop',
-  user: 'ladixoofilad_teleshop',
-  password: 'Qq123456',
+  database: 'default_db',
+  user: 'cloud_user',
+  password: 'u61e&ke&!Ty1',
   ssl: false,
   max: 20,
   idleTimeoutMillis: 30000,

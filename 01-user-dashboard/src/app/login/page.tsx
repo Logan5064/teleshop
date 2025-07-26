@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
@@ -9,62 +9,27 @@ import {
   SparklesIcon
 } from '@heroicons/react/24/outline';
 import { ButtonSpinner } from '@/components/LoadingStates';
+import AdminLogin from '@/components/AdminLogin';
 
-// Добавляем типы для Telegram WebApp API
-declare global {
-  interface Window {
-    Telegram?: {
-      WebApp?: {
-        initDataUnsafe?: {
-          user?: {
-            id: number;
-            username?: string;
-            first_name?: string;
-            last_name?: string;
-          };
-        };
-      };
-    };
-  }
-}
+// Типы для Telegram WebApp API уже объявлены в telegram-theme-utils.ts
+
+const ADMIN_CODE = 'ADMIN2024'; // Специальный код для входа в админ панель
 
 export default function LoginPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [code, setCode] = useState('');
-
-  // Временно отключаем автоматическую проверку авторизации
-  useEffect(() => {
-    console.log('🔄 LoginPage mounted');
-    
-    return () => {
-      console.log('🔄 LoginPage unmounted');
-    };
-  }, []);
-
-  // Проверяем, авторизован ли пользователь ТОЛЬКО по клику
-  const checkAuthManually = async () => {
-    try {
-      console.log('🔄 Manual auth check...');
-      const response = await fetch('/api/auth/verify', {
-        method: 'GET',
-        credentials: 'include',
-      });
-      
-      if (response.ok) {
-        console.log('✅ Пользователь уже авторизован');
-        router.push('/');
-      } else {
-        console.log('🔒 Пользователь не авторизован');
-      }
-    } catch (error) {
-      console.log('🔒 Ошибка проверки авторизации:', error);
-    }
-  };
+  const [showAdminLogin, setShowAdminLogin] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!code.trim()) return;
+
+    // Проверяем админский код
+    if (code.trim() === ADMIN_CODE) {
+      setShowAdminLogin(true);
+      return;
+    }
 
     setIsLoading(true);
 
@@ -74,13 +39,15 @@ export default function LoginPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ code: code.trim() })
+        body: JSON.stringify({ code: code.trim() }),
+        credentials: 'include'
       });
 
       if (response.ok) {
         const data = await response.json();
         console.log('✅ Авторизация успешна');
-        router.push('/');
+        // Принудительная перезагрузка страницы для обновления состояния
+        window.location.href = '/dashboard';
       } else {
         const error = await response.json();
         alert(error.detail || error.message || 'Неверный код');
@@ -92,6 +59,27 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
+
+  const handleAdminSuccess = () => {
+    console.log('✅ Админ успешно вошел в систему');
+    // Принудительная перезагрузка для обновления состояния
+    window.location.href = '/admin';
+  };
+
+  const handleBackToLogin = () => {
+    setShowAdminLogin(false);
+    setCode('');
+  };
+
+  // Показываем админ форму если введен специальный код
+  if (showAdminLogin) {
+    return (
+      <AdminLogin 
+        onSuccess={handleAdminSuccess}
+        onBack={handleBackToLogin}
+      />
+    );
+  }
 
   return (
     <div className="ts-page-bg min-h-screen flex items-center justify-center p-6">
@@ -183,6 +171,9 @@ export default function LoginPage() {
         >
           <p className="text-sm text-gray-500">
             Код можно получить у администратора системы
+          </p>
+          <p className="text-xs text-gray-400 mt-2">
+            Для входа в админ панель используйте специальный код
           </p>
         </motion.div>
       </motion.div>

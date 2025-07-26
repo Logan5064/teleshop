@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { API_CONFIG } from '@/lib/config'
 
+// Принудительно делаем route динамическим для использования cookies
+export const dynamic = 'force-dynamic'
+
 export async function GET(request: NextRequest) {
   try {
     // Получаем токен из cookies (сначала session_token, потом admin_token)

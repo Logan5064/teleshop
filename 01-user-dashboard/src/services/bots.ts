@@ -3,6 +3,7 @@ import { logger } from '@/lib/logger'
 
 // Unified API configuration
 import { API_CONFIG } from '@/lib/config';
+// Используем основной backend вместо webapp-bot сервиса для данных о ботах
 const API_BASE_URL = API_CONFIG.BASE_URL;
 
 const api = axios.create({
@@ -15,18 +16,18 @@ const api = axios.create({
 
 // Добавляем интерцептор для автоматического добавления токена
 api.interceptors.request.use((config) => {
-  logger.apiRequest(config.url || '', config.method || '', 'BotsService')
+  logger.apiRequest(config.url || '', config.method || '')
   
   // СНАЧАЛА проверяем session_token из cookies (для обычных пользователей)
   const allCookies = document.cookie.split('; ').filter(c => c.length > 0)
   const sessionCookie = allCookies.find(row => row.startsWith('session_token='))
-  logger.debug(`Session cookie check`, { found: !!sessionCookie, count: allCookies.length }, 'BotsService')
+  logger.debug(`Session cookie check`, { found: !!sessionCookie, count: allCookies.length })
   
   const sessionToken = sessionCookie?.split('=')[1]
   
   if (sessionToken && sessionToken.length > 10) {
     // НЕ устанавливаем Cookie заголовок вручную - браузер сделает это автоматически через withCredentials
-    logger.debug(`Using session token authentication`, { tokenLength: sessionToken.length }, 'BotsService')
+    logger.debug(`Using session token authentication`, { tokenLength: sessionToken.length })
     return config
   }
   
@@ -35,34 +36,34 @@ api.interceptors.request.use((config) => {
   
   // Очищаем некорректные admin_token (они должны начинаться с "admin_")
   if (adminToken && !adminToken.startsWith('admin_')) {
-    logger.warn(`Removing invalid admin token format`, undefined, 'BotsService')
+    logger.warn(`Removing invalid admin token format`)
     localStorage.removeItem('admin_token')
   } else if (adminToken && adminToken.startsWith('admin_')) {
     config.headers.Authorization = `Bearer ${adminToken}`
-    logger.debug(`Using admin token authentication`, undefined, 'BotsService')
+    logger.debug(`Using admin token authentication`)
     return config
   }
-  
-  // Если вообще ничего нет
-  logger.warn(`No valid authentication tokens found`, {
-    sessionToken: sessionToken ? 'found_but_invalid' : 'not_found',
-    adminToken: adminToken ? 'found_but_invalid_format' : 'not_found'
-  }, 'BotsService')
-  
+
+  // Если нет авторизации, логируем это
+  logger.warn(`No valid authentication found`)
   return config
 })
 
-// Добавляем интерцептор для обработки ошибок
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    logger.apiResponse(response.config.url || '', response.status)
+    return response
+  },
   (error) => {
-    logger.apiError('Request failed', error.response?.data || error.message, 'BotsService')
-    if (error.response?.status === 401) {
-      // Токен истек или недействителен - очищаем токены, НО НЕ ДЕЛАЕМ РЕДИРЕКТ
-      localStorage.removeItem('admin_token')
-      // Пусть middleware отвечает за редиректы
-      logger.info('401 error - clearing tokens, middleware will handle redirect', undefined, 'BotsService')
+    const status = error.response?.status || 0
+    const url = error.config?.url || ''
+    logger.apiError(url, status, error.message)
+    
+    if (status === 401) {
+      logger.warn(`Authentication failed for ${url}`, { status })
+      // Можно добавить редирект на страницу логина
     }
+    
     return Promise.reject(error)
   }
 )

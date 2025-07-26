@@ -31,7 +31,7 @@ for _ in range(10):  # Ищем корень проекта
 shared_path = os.path.join(project_root, "05-server-launchers", "config")
 sys.path.insert(0, shared_path)
 
-from shared.models.auth_models import AdminSession
+from shared.models.auth_models import AdminSession, Admin
 from shared.utils.database import get_db
 
 class AdminSessionManager:
@@ -46,6 +46,7 @@ class AdminSessionManager:
     
     @staticmethod
     async def create_admin_session(
+        login: str,
         password: str,
         db: AsyncSession,
         ip_address: str = None,
@@ -54,15 +55,27 @@ class AdminSessionManager:
     ) -> str:
         """
         Создает новую админскую сессию в БД
+        Проверяет логин и пароль в таблице Admin
         Возвращает админский токен
         """
-        # Проверяем пароль из environment variables
-        admin_password = os.getenv("ADMIN_PASSWORD", "")
-        if not admin_password:
-            raise HTTPException(status_code=500, detail="Ошибка конфигурации сервера")
+        # Ищем админа по логину
+        result = await db.execute(
+            select(Admin).where(Admin.login == login)
+        )
+        admin = result.scalar_one_or_none()
         
-        if password != admin_password:
-            raise HTTPException(status_code=401, detail="Неверный админский пароль")
+        if not admin:
+            raise HTTPException(status_code=401, detail="Неверный логин или пароль")
+        
+        if not admin.is_active:
+            raise HTTPException(status_code=401, detail="Админский аккаунт заблокирован")
+        
+        # Проверяем пароль
+        if not admin.verify_password(password):
+            raise HTTPException(status_code=401, detail="Неверный логин или пароль")
+        
+        # Обновляем время последнего входа
+        admin.last_login = datetime.now(timezone.utc)
         
         # Деактивируем старые сессии (опционально)
         await db.execute(
@@ -80,17 +93,22 @@ class AdminSessionManager:
             ip_address=ip_address,
             user_agent=user_agent,
             expires_at=datetime.now(timezone.utc) + timedelta(hours=12),
-            login_method="password",
-            session_info=json.dumps(session_info) if session_info else None
+            login_method="database_auth",
+            session_info=json.dumps({
+                **(session_info or {}),
+                "admin_id": admin.id,
+                "admin_login": admin.login,
+                "is_super_admin": admin.is_super_admin
+            })
         )
         
         db.add(new_session)
         await db.commit()
         
         try:
-            print(f"👑 Создана админская сессия: {admin_token[:30]}... (12 часов)")
+            print(f"👑 Админ {admin.login} вошел в систему: {admin_token[:30]}... (12 часов)")
         except:
-            print(f"Admin session created: {admin_token[:30]}... (12 hours)")
+            print(f"Admin {admin.login} logged in: {admin_token[:30]}... (12 hours)")
         
         return admin_token
     

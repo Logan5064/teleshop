@@ -89,4 +89,10 @@ auth-bot/venv/
 
 # Exclude specific deployment files
 *.bat
-*.ps1 
+*.ps1
+
+# Docker secrets (НЕ ДОЛЖНЫ БЫТЬ В РЕПОЗИТОРИИ!)
+secrets/
+*.secret
+*.key
+!*.key.example 

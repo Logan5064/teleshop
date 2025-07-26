@@ -51,11 +51,11 @@ class Shop(Base):
 
     # Relationships
     owner = relationship("User", back_populates="shops")
+    categories = relationship("ShopCategory", back_populates="shop")
+    products = relationship("Product", back_populates="shop")
     # Временно закомментированы до исправления импортов
     # design = relationship("ShopDesign", back_populates="shop", uselist=False)
     # banners = relationship("ShopBanner", back_populates="shop")
-    # categories = relationship("ShopCategory", back_populates="shop")
-    # products = relationship("Product", back_populates="shop")
     # navigation = relationship("ShopNavigation", back_populates="shop")
     # orders = relationship("Order", back_populates="shop")
     # subscribers = relationship("BotSubscriber", back_populates="shop") 

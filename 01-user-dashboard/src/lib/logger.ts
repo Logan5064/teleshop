@@ -96,6 +96,12 @@ class FrontendLogger {
     this.debug(`API Request: ${method} ${url}`, undefined, component);
   }
 
+  apiResponse(url: string, status: number, component?: string) {
+    const isSuccess = status >= 200 && status < 300;
+    const level = isSuccess ? 'debug' : 'warn';
+    this.log(level, `API Response: ${status} ${url}`, undefined, component);
+  }
+
   apiError(message: string, error: any, component?: string) {
     this.error(`API Error: ${message}`, error, component);
   }

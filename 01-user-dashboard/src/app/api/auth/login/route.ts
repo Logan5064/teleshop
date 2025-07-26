@@ -1,20 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { API_CONFIG } from '@/lib/config'
 
-function logRequest(request: NextRequest, details: string) {
-  const timestamp = new Date().toISOString()
-  const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown'
-  const userAgent = request.headers.get('user-agent') || 'unknown'
-  
-  console.log(`[${timestamp}] 🌐 FRONTEND API REQUEST | ${details} | IP: ${ip} | UA: ${userAgent.substring(0, 50)}...`)
+// Force dynamic route
+export const dynamic = 'force-dynamic';
+
+// Логирование для отладки
+const logRequest = (req: NextRequest, message: string) => {
+  console.log(`[${new Date().toISOString()}] ${message} | IP: ${req.ip || 'unknown'}`)
 }
 
-function logError(error: any, context: string) {
-  const timestamp = new Date().toISOString()
-  console.error(`[${timestamp}] ❌ FRONTEND API ERROR | Context: ${context}`)
-  console.error(`  Error type: ${error.constructor.name}`)
-  console.error(`  Error message: ${error.message}`)
-  console.error(`  Stack trace:`, error.stack)
+const logError = (error: any, context: string) => {
+  console.error(`[${new Date().toISOString()}] ❌ ${context}`)
+  console.error('Error details:', error.message)
+  console.error('Stack:', error.stack)
 }
 
 export async function POST(request: NextRequest) {
@@ -34,10 +32,19 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Детальное логирование конфигурации
+    console.log(`🔧 CONFIG DEBUG:`)
+    console.log(`   - API_CONFIG.BASE_URL: ${API_CONFIG.BASE_URL}`)
+    console.log(`   - NODE_ENV: ${process.env.NODE_ENV}`)
+    console.log(`   - Server-side: ${typeof window === 'undefined'}`)
+
     console.log(`🌐 REAL AUTH | Code: ${code} | Отправляем на backend: ${API_CONFIG.BASE_URL}`)
 
     // Реальный запрос к backend API main_secure.py
-    const backendResponse = await fetch(`${API_CONFIG.BASE_URL}/auth/login`, {
+    const backendUrl = `${API_CONFIG.BASE_URL}/auth/login`
+    console.log(`📡 Sending request to: ${backendUrl}`)
+    
+    const backendResponse = await fetch(backendUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -84,14 +91,15 @@ export async function POST(request: NextRequest) {
 
     return response
 
-    } catch (error: any) {
+  } catch (error: any) {
     const responseTime = Date.now() - startTime
     logError(error, `REAL AUTH ERROR | Time: ${responseTime}ms`)
     
     return NextResponse.json(
       { 
         detail: 'Ошибка подключения к серверу авторизации',
-        error_type: 'connection_error'
+        error_type: 'connection_error',
+        error_message: error.message
       },
       { status: 500 }
     )

@@ -2,8 +2,12 @@
 
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
+import { ArrowLeftIcon, CpuChipIcon } from '@heroicons/react/24/outline'
 import { teleShopAPI } from '@/lib/api'
-import { BiUndo, BiRedo, BiLayout } from 'react-icons/bi'
+import { ArrowUturnLeftIcon, ArrowUturnRightIcon, DocumentTextIcon, ArrowPathIcon, CloudArrowDownIcon, BookmarkIcon, PaperAirplaneIcon, CheckCircleIcon, ExclamationTriangleIcon, ClockIcon, EyeIcon, UserIcon } from '@heroicons/react/24/outline'
+
+// ЭКСПЕРИМЕНТАЛЬНЫЙ ИМПОРТ V2 (безопасный)
+// import { convertV1toV2, convertV2toV1 } from '@/lib/constructor/dataConverter' // пока закомментировано
 
 export interface TopPanelProps {
   canUndo: boolean;
@@ -18,14 +22,48 @@ export interface TopPanelProps {
   onRedo: () => void;
   onOpenTemplates: () => void;
   onSave: () => Promise<void>;
+  onSaveAsTemplate: () => void;
   onPublish: () => void;
   onExport: () => void;
   onImport: () => void;
   currentUser?: {
+    id: number
     telegram_id: string
-    displayName?: string
     username?: string
+    first_name?: string
   }
+  
+  // 🆕 Новые пропсы для выбора бота
+  selectedBot?: {
+    id: number
+    shop_name: string
+    bot_username?: string
+    is_active: boolean
+  } | null
+  userBots?: Array<{
+    id: number
+    shop_name: string
+    bot_username?: string
+    is_active: boolean
+  }>
+  onBotChange?: (bot: any) => void
+
+  // 🎨 НОВЫЕ ПРОПСЫ ДЛЯ ДИЗАЙНОВ
+  selectedDesign?: {
+    id: number
+    name: string
+    is_default: boolean
+    created_at: string
+  } | null
+  userDesigns?: Array<{
+    id: number
+    name: string
+    is_default: boolean
+    created_at: string
+  }>
+  onDesignChange?: (design: any) => void
+  onDesignSave?: () => void
+  onDesignDelete?: (designId: number) => void
 }
 
 export default function TopPanel({
@@ -43,169 +81,286 @@ export default function TopPanel({
   currentUser,
   onOpenTemplates,
   onSave,
-  onPublish,
-  blocksCount
+  selectedBot,
+  userBots = [],
+  onBotChange,
+  // 🎨 НОВЫЕ ПРОПСЫ ДИЗАЙНОВ
+  selectedDesign,
+  userDesigns = [],
+  onDesignChange,
+  onDesignSave,
+  onDesignDelete
 }: TopPanelProps) {
-  const [isIntegrating, setIsIntegrating] = useState(false)
+  const [isTestingPreview, setIsTestingPreview] = useState(false)
 
-  const getUserDisplayName = () => {
-    if (currentUser?.username) return currentUser.username
-    if (currentUser?.telegram_id) return `User ${currentUser.telegram_id}`
-    return 'Пользователь'
+  const getSaveStatusText = () => {
+    switch (saveStatus) {
+      case 'saving': return '💾 Сохранение...'
+      case 'saved': return '✅ Сохранено'
+      case 'error': return '❌ Ошибка'
+      default: return '💾 Сохранить'
+    }
   }
 
-  const handleSendToPlatform = async () => {
+  const getLastSavedText = () => {
+    if (!lastSaved) return 'Никогда'
+    const now = new Date()
+    const diff = now.getTime() - lastSaved.getTime()
+    const minutes = Math.floor(diff / 60000)
+    if (minutes < 1) return 'Только что'
+    if (minutes < 60) return `${minutes} мин назад`
+    return lastSaved.toLocaleTimeString()
+  }
+
+  const getUserDisplayName = () => {
+    if (currentUser?.first_name) return currentUser.first_name
+    if (currentUser?.username) return currentUser.username
+    if (currentUser?.telegram_id) return `User ${currentUser.telegram_id}`
+    return 'Гость'
+  }
+
+  // 🔧 ИСПРАВЛЕННАЯ ФУНКЦИЯ: Тест дизайна с правильным shop_id
+  const handleTestPreview = async () => {
     if (blocks.length === 0) {
-      alert('⚠️ Нельзя отправить пустой дизайн. Добавьте хотя бы один блок.')
+      alert('⚠️ Нельзя протестировать пустой дизайн. Добавьте хотя бы один блок.')
       return
     }
 
-    if (!currentUser) {
-      alert('⚠️ Ошибка авторизации. Попробуйте перезайти в конструктор.')
+    if (!selectedBot) {
+      alert('⚠️ Выберите бота для тестирования дизайна.')
       return
     }
 
-    setIsIntegrating(true)
+    setIsTestingPreview(true)
     
     try {
-      const designData = {
-        shopId: '1',
-        userId: currentUser.telegram_id || 'demo_user',
-        blocks: blocks,
-        colors: {
-          primary: '#007bff',
-          secondary: '#6c757d'
-        },
-        name: `Дизайн ${getUserDisplayName()} ${new Date().toLocaleString()}`
+      console.log('🧪 Сохраняем дизайн для тестирования...')
+      
+      // Сначала сохраняем текущий дизайн
+      await onSave()
+      
+      // 🔧 ИСПРАВЛЕНИЕ: Используем ID выбранного бота!
+      const shopId = selectedBot.id
+      
+      console.log('🎯 Тестируем дизайн для бота:', selectedBot.shop_name, `(shop_id: ${shopId})`)
+      
+      // Формируем ссылку на WebApp 
+      const webappUrl = `http://localhost:8000/webapp/${shopId}`
+      
+      // Показываем модальное окно с информацией
+      const shouldOpen = window.confirm(
+        `🎉 Дизайн сохранен для тестирования!\n\n` +
+        `🤖 Бот: ${selectedBot.shop_name}\n` +
+        `📱 Ссылка на WebApp:\n${webappUrl}\n\n` +
+        `✅ Нажмите ОК, чтобы открыть в новой вкладке\n` +
+        `❌ Отмена - скопировать ссылку вручную`
+      )
+      
+      if (shouldOpen) {
+        // Открываем WebApp в новой вкладке
+        window.open(webappUrl, '_blank', 'width=400,height=800,scrollbars=yes')
+      } else {
+        // Копируем ссылку в буфер обмена
+        try {
+          await navigator.clipboard.writeText(webappUrl)
+          alert('📋 Ссылка скопирована в буфер обмена!')
+        } catch (err) {
+          console.warn('Не удалось скопировать в буфер:', err)
+          prompt('📋 Скопируйте ссылку:', webappUrl)
+        }
       }
-
-      console.log('🚀 Отправляем дизайн в основную платформу...', designData)
-      
-      const result = await teleShopAPI.shop.constructor.saveTemplate(1, designData)
-      
-      alert(`✅ Дизайн успешно отправлен в основную платформу!\n\nБлоков: ${blocks.length}\nПользователь: ${getUserDisplayName()}`)
-      
-      window.open('http://178.236.17.93:3000', '_blank')
       
     } catch (error) {
-      console.error('❌ Ошибка интеграции:', error)
-      alert('❌ Ошибка при отправке дизайна в основную платформу. Проверьте консоль для деталей.')
+      console.error('❌ Ошибка тестирования:', error)
+      alert('Ошибка при подготовке тестирования. Попробуйте еще раз.')
     } finally {
-      setIsIntegrating(false)
+      setIsTestingPreview(false)
+    }
+  }
+
+  const getSaveStatusDisplay = () => {
+    switch (saveStatus) {
+      case 'saving':
+        return (
+          <div className="flex items-center gap-2 text-blue-600">
+            <ArrowPathIcon className="w-4 h-4 animate-spin" />
+            <span className="text-sm">Сохранение...</span>
+          </div>
+        )
+      case 'saved':
+        return (
+          <div className="flex items-center gap-2 text-green-600">
+            <CheckCircleIcon className="w-4 h-4" />
+            <span className="text-sm">
+              {lastSaved ? lastSaved.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : 'Сохранено'}
+            </span>
+          </div>
+        )
+      case 'error':
+        return (
+          <div className="flex items-center gap-2 text-red-600">
+            <ExclamationTriangleIcon className="w-4 h-4" />
+            <span className="text-sm">Ошибка сохранения</span>
+          </div>
+        )
+      default:
+        return lastSaved ? (
+          <div className="flex items-center gap-2 text-gray-500">
+            <ClockIcon className="w-4 h-4" />
+            <span className="text-sm">
+              {lastSaved.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+            </span>
+          </div>
+        ) : null
     }
   }
 
   return (
-    <div className="bg-white/80 backdrop-blur-sm border-b border-gray-200/50 px-6 py-4 flex items-center justify-between shadow-sm">
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-            <span className="text-white font-bold text-sm">T</span>
-          </div>
-          <h1 className="text-xl font-bold text-gray-900">TeleShop Constructor</h1>
-        </div>
-        
-        {currentUser && (
-          <div className="flex items-center gap-2 px-3 py-1 bg-blue-50 rounded-full">
-            <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
-              <span className="text-white text-xs font-bold">
-                {currentUser.username?.charAt(0)?.toUpperCase() || 'U'}
-              </span>
+    <header className="h-20 bg-gradient-to-r from-white to-gray-50 border-b border-gray-200/80 shadow-sm">
+      <div className="h-full flex items-center justify-between px-8">
+        {/* ✨ ЛЕВАЯ ЧАСТЬ - ОСНОВНЫЕ ЭЛЕМЕНТЫ */}
+        <div className="flex items-center gap-8">
+          {/* 🎨 ВЫБОР ДИЗАЙНА */}
+          {userDesigns.length > 0 && (
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-gradient-to-r from-purple-500 to-purple-600 rounded-full"></div>
+                <span className="text-sm font-semibold text-gray-700">Дизайн</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={selectedDesign?.id || ''}
+                  onChange={(e) => {
+                    const designId = parseInt(e.target.value)
+                    const design = userDesigns.find(d => d.id === designId)
+                    if (design && onDesignChange) {
+                      onDesignChange(design)
+                    }
+                  }}
+                  className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white shadow-sm hover:shadow-md transition-all min-w-[180px]"
+                >
+                  <option value="">Выберите дизайн</option>
+                  {userDesigns.map(design => (
+                    <option key={design.id} value={design.id}>
+                      {design.name} {design.is_default ? '⭐' : ''}
+                    </option>
+                  ))}
+                </select>
+                
+                {/* Кнопка сохранить дизайн */}
+                <button
+                  onClick={onDesignSave}
+                  className="px-4 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-semibold rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-200 flex items-center gap-2 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                  title="Сохранить текущий дизайн"
+                >
+                  <BookmarkIcon className="w-4 h-4" />
+                  Сохранить
+                </button>
+              </div>
             </div>
-            <span className="text-sm text-blue-700 font-medium">
-              {getUserDisplayName()}
-            </span>
+          )}
+
+          {/* 🤖 ВЫБОР БОТА */}
+          {userBots.length > 0 && (
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-gradient-to-r from-green-500 to-green-600 rounded-full"></div>
+                <span className="text-sm font-semibold text-gray-700">Бот</span>
+              </div>
+              <select
+                value={selectedBot?.id || ''}
+                onChange={(e) => {
+                  const botId = parseInt(e.target.value)
+                  const bot = userBots.find(b => b.id === botId)
+                  if (bot && onBotChange) {
+                    onBotChange(bot)
+                  }
+                }}
+                className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white shadow-sm hover:shadow-md transition-all min-w-[180px]"
+              >
+                <option value="">Выберите бота</option>
+                {userBots.map(bot => (
+                  <option key={bot.id} value={bot.id}>
+                    {bot.shop_name} {bot.is_active ? '🟢' : '🔴'}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* 📝 НАЗВАНИЕ ДИЗАЙНА */}
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-gradient-to-r from-orange-500 to-orange-600 rounded-full"></div>
+              <span className="text-sm font-semibold text-gray-700">Название</span>
+            </div>
+            <input
+              type="text"
+              value={shopName}
+              onChange={(e) => onShopNameChange(e.target.value)}
+              placeholder="Введите название дизайна"
+              className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white shadow-sm hover:shadow-md transition-all min-w-[200px]"
+            />
           </div>
-        )}
-        
-        {blocksCount > 0 && (
-          <span className="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-sm font-medium">
-            {blocksCount} блоков
-          </span>
-        )}
-      </div>
-
-      <div className="flex items-center gap-4">
-        {lastSaved && (
-          <span className="text-sm text-gray-500">
-            💾 {lastSaved.toLocaleTimeString()}
-          </span>
-        )}
-      </div>
-
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-1">
-          <button
-            onClick={onUndo}
-            disabled={!canUndo}
-            className={`p-2 rounded-lg transition-colors ${
-              canUndo 
-                ? 'text-gray-600 hover:bg-gray-100' 
-                : 'text-gray-300 cursor-not-allowed'
-            }`}
-            title="Отменить (Ctrl+Z)"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-            </svg>
-          </button>
-          
-          <button
-            onClick={onRedo}
-            disabled={!canRedo}
-            className={`p-2 rounded-lg transition-colors ${
-              canRedo 
-                ? 'text-gray-600 hover:bg-gray-100' 
-                : 'text-gray-300 cursor-not-allowed'
-            }`}
-            title="Повторить (Ctrl+Y)"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 10h-10a8 8 0 00-8 8v2m18-10l-6 6m6-6l-6-6" />
-            </svg>
-          </button>
         </div>
 
-        <div className="w-px h-6 bg-gray-300/50"></div>
+        {/* ✨ ПРАВАЯ ЧАСТЬ - ДЕЙСТВИЯ И СТАТУС */}
+        <div className="flex items-center gap-6">
+          {/* 📊 СТАТУС СОХРАНЕНИЯ */}
+          <div className="flex items-center gap-3 px-4 py-2 bg-white/60 rounded-xl border border-gray-200/50 shadow-sm">
+            {getSaveStatusDisplay()}
+          </div>
 
-        <button
-          onClick={onOpenTemplates}
-          className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm font-medium"
-          title="Шаблоны"
-        >
-          📋 Шаблоны
-        </button>
+          {/* 🎮 КНОПКИ ДЕЙСТВИЙ */}
+          <div className="flex items-center gap-3">
+            {/* Кнопка "Тест" */}
+            <button
+              onClick={handleTestPreview}
+              disabled={blocks.length === 0 || !selectedBot || isTestingPreview}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-green-600 to-green-700 text-white text-sm font-semibold rounded-xl hover:from-green-700 hover:to-green-800 focus:outline-none focus:ring-2 focus:ring-green-500/20 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
+            >
+              {isTestingPreview ? (
+                <>
+                  <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                  Подготовка...
+                </>
+              ) : (
+                <>
+                  <EyeIcon className="w-4 h-4" />
+                  Тест
+                </>
+              )}
+            </button>
 
-        <button
-          onClick={onSave}
-          className="px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-lg transition-colors text-sm font-medium"
-        >
-          💾 Сохранить
-        </button>
+            {/* Кнопка "Сохранить" */}
+            <button
+              onClick={onSave}
+              disabled={saveStatus === 'saving' || !selectedBot}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-semibold rounded-xl hover:from-blue-700 hover:to-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
+            >
+              {saveStatus === 'saving' ? (
+                <>
+                  <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                  Сохранение...
+                </>
+              ) : (
+                <>
+                  <CloudArrowDownIcon className="w-4 h-4" />
+                  Сохранить
+                </>
+              )}
+            </button>
+          </div>
 
-        <motion.button
-          onClick={handleSendToPlatform}
-          disabled={isIntegrating || blocksCount === 0 || !currentUser}
-          className={`px-4 py-2 rounded-lg transition-colors text-sm font-medium ${
-            isIntegrating || blocksCount === 0 || !currentUser
-              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              : 'bg-blue-600 text-white hover:bg-blue-700'
-          }`}
-          whileHover={!isIntegrating && blocksCount > 0 && currentUser ? { scale: 1.02 } : {}}
-          whileTap={!isIntegrating && blocksCount > 0 && currentUser ? { scale: 0.98 } : {}}
-        >
-          {isIntegrating ? (
-            <>
-              <svg className="w-4 h-4 mr-2 animate-spin inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              Отправляем...
-            </>
-          ) : (
-            <>🚀 Отправить в платформу</>
-          )}
-        </motion.button>
+          {/* 👤 ИНФОРМАЦИЯ О ПОЛЬЗОВАТЕЛЕ */}
+          <div className="flex items-center gap-3 px-4 py-2 bg-white/60 rounded-xl border border-gray-200/50 shadow-sm">
+            <div className="w-8 h-8 bg-gradient-to-r from-gray-400 to-gray-500 rounded-lg flex items-center justify-center">
+              <UserIcon className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-sm font-medium text-gray-700">{getUserDisplayName()}</span>
+          </div>
+        </div>
       </div>
-    </div>
+    </header>
   )
 } 

@@ -1,9 +1,11 @@
 import os
 import sys
+import logging
+from typing import Optional
 from sqlalchemy import create_engine, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from dotenv import load_dotenv
 
 # Добавляем путь к shared модулям (только если запускаем не из своей папки)
@@ -18,12 +20,28 @@ if 'shared' not in __file__:
     if shared_path not in sys.path:
         sys.path.insert(0, shared_path)
 
+# Функция для чтения Docker секретов
+def read_secret(secret_name: str) -> Optional[str]:
+    """Читает секрет из файла Docker Compose или переменной окружения"""
+    secret_file = f"/run/secrets/{secret_name}"
+    if os.path.exists(secret_file):
+        with open(secret_file, 'r') as f:
+            return f.read().strip()
+    return None
+
+# Создаем базовый класс для моделей
+Base = declarative_base()
+
+# Настройка логирования
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 # Загружаем переменные окружения с правильным путем
 config_path = os.path.join(os.path.dirname(__file__), "..", "auth_config.env")
 load_dotenv(config_path)
 
-# URL базы данных - если не найден в env, используем внешнюю БД напрямую
-DATABASE_URL = os.getenv("DATABASE_URL")
+# URL базы данных - читаем из секретов или переменных окружения
+DATABASE_URL = read_secret("database_url") or os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
     # Прямое подключение к внешней PostgreSQL БД

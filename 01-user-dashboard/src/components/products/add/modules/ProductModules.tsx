@@ -122,13 +122,30 @@ const ProductModules: React.FC<ProductModulesProps> = ({
       setProductForm((prev: any) => ({
         ...prev,
         hasVariations: true,
-        attributes: prev.attributes.filter((attr: any) => attr.name !== module.attributeName).concat([attribute])
+        attributes: (prev.attributes || []).filter((attr: any) => attr.name !== module.attributeName).concat([attribute])
       }));
     }
   };
 
   return (
     <div className="space-y-6">
+      {/* Информационный блок */}
+      <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+        <div className="flex items-start gap-3">
+          <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+            <svg className="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <div>
+            <h4 className="font-medium text-green-800 mb-1">🔧 Базовые свойства</h4>
+            <p className="text-sm text-green-700">
+              Включите готовые модули для быстрой настройки товара: размеры одежды/обуви, цвета, материалы, вес и габариты. 
+              Эти модули автоматически создают характеристики для вариаций товара.
+            </p>
+          </div>
+        </div>
+      </div>
       {/* Переключатели модулей */}
       <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 border border-gray-300/60 shadow-sm">
         <div className="flex items-center gap-3 mb-6">
@@ -425,14 +442,20 @@ const ProductModules: React.FC<ProductModulesProps> = ({
                 <button
                   key={colorOption.name}
                   onClick={() => {
-                    const isSelected = productForm.color === colorOption.name;
+                    const selectedColors = productForm.selectedColors || [];
+                    const isSelected = selectedColors.includes(colorOption.name);
+                    const newColors = isSelected 
+                      ? selectedColors.filter((color: string) => color !== colorOption.name)
+                      : [...selectedColors, colorOption.name];
+                    
                     setProductForm((prev: any) => ({ 
                       ...prev, 
-                      color: isSelected ? '' : colorOption.name 
+                      selectedColors: newColors,
+                      color: newColors.length > 0 ? newColors[0] : '' // Сохраняем совместимость
                     }));
                   }}
                   className={`w-8 h-8 rounded-lg border-2 transition-all ${
-                    productForm.color === colorOption.name 
+                    (productForm.selectedColors || []).includes(colorOption.name) 
                       ? 'border-gray-800 scale-110' 
                       : 'border-gray-300 hover:border-gray-400'
                   } ${colorOption.color}`}
@@ -460,14 +483,20 @@ const ProductModules: React.FC<ProductModulesProps> = ({
                 <button
                   key={material}
                   onClick={() => {
-                    const isSelected = productForm.material === material;
+                    const selectedMaterials = productForm.selectedMaterials || [];
+                    const isSelected = selectedMaterials.includes(material);
+                    const newMaterials = isSelected 
+                      ? selectedMaterials.filter((mat: string) => mat !== material)
+                      : [...selectedMaterials, material];
+                    
                     setProductForm((prev: any) => ({ 
                       ...prev, 
-                      material: isSelected ? '' : material 
+                      selectedMaterials: newMaterials,
+                      material: newMaterials.length > 0 ? newMaterials[0] : '' // Сохраняем совместимость
                     }));
                   }}
                   className={`px-4 py-2 rounded-lg border-2 text-sm font-medium transition-all ${
-                    productForm.material === material
+                    (productForm.selectedMaterials || []).includes(material)
                       ? 'bg-amber-500 text-white border-amber-500'
                       : 'bg-white text-gray-700 border-gray-300 hover:border-amber-300'
                   }`}

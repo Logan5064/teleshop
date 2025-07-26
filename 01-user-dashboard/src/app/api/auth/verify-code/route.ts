@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { API_CONFIG } from '@/lib/config';
+
+// Force dynamic route
+export const dynamic = 'force-dynamic';
 const BASE_URL = API_CONFIG.BASE_URL;
 
 export async function POST(request: NextRequest) {

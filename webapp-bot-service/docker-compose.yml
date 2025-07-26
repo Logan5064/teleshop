@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  webapp-bot-service:
+    build: .
+    ports:
+      - "8001:8001"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/teleshop
+      - REDIS_URL=redis://redis:6379/0
+      - CORE_API_URL=http://backend:8000
+      - SERVICE_PORT=8001
+      - LOG_LEVEL=INFO
+    depends_on:
+      - redis
+    volumes:
+      - .:/app
+    networks:
+      - webapp-bot-network
+    restart: unless-stopped
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001", "--reload"]
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - webapp-bot-network
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+
+volumes:
+  redis_data:
+
+networks:
+  webapp-bot-network:
+    driver: bridge 

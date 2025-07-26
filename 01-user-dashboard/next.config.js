@@ -10,7 +10,26 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  webpack: (config, { dev, isServer }) => {
+  webpack: (config, { dev, isServer, nextRuntime }) => {
+    // Исключаем pg из middleware (Edge Runtime)
+    if (nextRuntime === 'edge') {
+      return config
+    }
+    
+    // Настройка для hot reload в Docker
+    if (dev && !isServer) {
+      config.watchOptions = {
+        poll: 1000,
+        aggregateTimeout: 300,
+        ignored: ['**/node_modules/**', '**/.git/**', '**/.next/**']
+      }
+    }
+    
+    // Настройка для Docker development
+    if (dev) {
+      config.devtool = 'eval-source-map'
+    }
+    
     if (!isServer) {
       config.externals = config.externals || {};
       config.externals.pg = 'commonjs pg';
@@ -31,12 +50,20 @@ const nextConfig = {
   poweredByHeader: false,
   
   async rewrites() {
-    return []
+    return [
+      {
+        source: '/flutter-templates/:template*',
+        destination: '/flutter_templates/:template/build/web/:template*'
+      }
+    ]
   },
   async redirects() {
     return []
   },
-  output: 'standalone'
+  output: 'standalone',
+  
+  // Пропускаем статическую генерацию для проблемной страницы
+  skipTrailingSlashRedirect: true
 };
 
 module.exports = nextConfig; 

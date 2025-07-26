@@ -1,12 +1,20 @@
-# Shared Models
-# Общие модели данных для всех модулей 
+"""
+🏗️ Модели базы данных для TeleShop Constructor
+"""
 
-# Импорт всех моделей для удобства
 from .user import User
 from .shop import Shop
-from .auth_models import AuthCode, UserSession, TelegramUserProfile
+from .auth_models import AuthCode, UserSession, TelegramUserProfile, AdminSession
+from .product import Product
+from .category import ShopCategory
 
-# Модели из других модулей будут импортироваться по необходимости
-# Избегаем циклических импортов
-
-__all__ = ["User", "Shop"] 
+__all__ = [
+    "User",
+    "Shop", 
+    "AuthCode",
+    "UserSession",
+    "TelegramUserProfile",
+    "AdminSession",
+    "Product",
+    "ShopCategory"
+] 

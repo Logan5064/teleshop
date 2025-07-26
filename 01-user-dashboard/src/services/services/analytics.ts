@@ -1,6 +1,16 @@
 import axios from 'axios'
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+// Определяем правильный backend URL в зависимости от среды
+const getBackendUrl = () => {
+  // В Docker контейнере используем имя сервиса
+  if (typeof window === 'undefined' && process.env.HOSTNAME?.includes('teleshop-frontend-dev')) {
+    return 'http://teleshop-backend-dev:8000';
+  }
+  // Fallback на переменную окружения или localhost для client-side
+  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+};
+
+const API_BASE_URL = getBackendUrl();
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -156,3 +166,17 @@ export const analyticsApi = {
     return response.data
   }
 } 
+
+export const analyticsService = {
+  async getAnalytics(shopId: number) {
+    const response = await fetch(`${API_BASE_URL}/secure/analytics/${shopId}`, {
+      credentials: 'include',
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to fetch analytics');
+    }
+    
+    return response.json();
+  }
+}; 

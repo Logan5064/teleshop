@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 
+// Force dynamic route
+export const dynamic = 'force-dynamic';
+
 // GET /api/auth/session-token - проверка токена сессии
 export async function GET(request: Request) {
   try {

@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html lang="ru" data-tg-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>WebApp - Магазин 4</title>
+  
+  <!-- 📱 Telegram WebApp Script -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  
+  <!-- 🎨 Base Styles -->
+  <style>
+    :root {
+      --tg-theme-bg-color: #ffffff;
+      --tg-theme-text-color: #000000;
+      --tg-theme-button-color: #2563eb;
+      --tg-theme-button-text-color: #ffffff;
+      --tg-theme-secondary-bg-color: #f4f4f5;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--tg-theme-bg-color);
+      color: var(--tg-theme-text-color);
+      padding: 8px;
+      min-height: 100vh;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    .webapp-container {
+      max-width: 390px;
+      margin: 0 auto;
+      padding: 0;
+    }
+    
+    .block-wrapper {
+      margin: 8px 0;
+    }
+    
+    /* 🎭 Hydration loading states */
+    [data-hydrate] {
+      transition: opacity 0.3s ease;
+    }
+    
+    .hydration-failed {
+      opacity: 0.8 !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="webapp-container">
+    
+          <div class="block-wrapper" data-block-index="0">
+            <div class="block-wrapper"><div>
+      <style>
+        :root {
+          --tg-theme-bg-color: #ffffff;
+          --tg-theme-text-color: #000000;
+          --tg-theme-button-color: #2563eb;
+          --tg-theme-button-text-color: #ffffff;
+          --tg-theme-secondary-bg-color: #f4f4f5;
+        }
+        
+        body {
+          margin: 0;
+          padding: 8px;
+          background: var(--tg-theme-bg-color);
+          color: var(--tg-theme-text-color);
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        .block-wrapper {
+          position: relative;
+          width: 100%;
+          margin: 8px 0;
+        }
+        
+        .block-content {
+          width: 100%;
+          padding: 4px;
+        }
+        
+        /* Общие стили для блоков */
+        .gradient-orange { background: linear-gradient(135deg, #FF6B35, #FFA726); color: white; }
+        .gradient-blue { background: linear-gradient(135deg, #2196F3, #1976D2); color: white; }
+        .gradient-green { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .gradient-purple { background: linear-gradient(135deg, #8B5CF6, #7C3AED); color: white; }
+        
+        .block-card {
+          padding: 16px;
+          border-radius: 12px;
+          margin: 8px 0;
+        }
+        
+        .timer {
+          display: flex;
+          gap: 16px;
+          justify-content: center;
+          margin: 16px 0;
+        }
+        
+        .timer-item {
+          text-align: center;
+          background: rgba(255,255,255,0.2);
+          padding: 8px 12px;
+          border-radius: 8px;
+        }
+        
+        .discount-badge {
+          background: rgba(255,255,255,0.3);
+          padding: 4px 12px;
+          border-radius: 8px;
+          font-size: 20px;
+          font-weight: bold;
+        }
+        
+        .categories-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+        
+        .category-item {
+          padding: 16px;
+          border-radius: 12px;
+          text-align: center;
+          position: relative;
+        }
+      </style>
+    </div><div class="block-content"><div data-hydrate="spring-sale" data-props="{&quot;title&quot;:&quot;Весенняя акция&quot;,&quot;description&quot;:&quot;Встречаем весну со скидками&quot;,&quot;discount&quot;:&quot;30%&quot;,&quot;primaryColor&quot;:&quot;#4ADE80&quot;,&quot;secondaryColor&quot;:&quot;#86EFAC&quot;,&quot;code&quot;:&quot;SPRING30&quot;}" style="position:relative"><div style="margin:8px 0;border-radius:12px;position:relative;padding:16px;color:#FFFFFF;background:linear-gradient(135deg, #4ADE80, #86EFAC);box-shadow:0 1px 3px rgba(0, 0, 0, 0.12);transition:all 0.2s ease;font-family:system-ui, -apple-system, sans-serif"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"></path></svg><span style="font-size:16px;font-weight:600;margin:0;font-family:system-ui, -apple-system, sans-serif">Весенняя акция</span></div><p style="font-size:13px;opacity:0.9;margin:4px 0 16px 0;font-family:system-ui, -apple-system, sans-serif">Встречаем весну со скидками</p><div style="display:flex;justify-content:space-between;align-items:center"><div style="background-color:rgba(255, 255, 255, 0.2);backdrop-filter:blur(10px);border:1px solid rgba(255, 255, 255, 0.3);padding:4px 12px;border-radius:8px;font-size:13px;font-weight:600;font-family:system-ui, -apple-system, sans-serif">SPRING30</div><div style="font-size:28px;font-weight:600;font-family:system-ui, -apple-system, sans-serif">30%</div></div></div></div></div></div>
+          </div>
+        
+  </div>
+
+  <!-- 📊 Данные для React Hydration -->
+  <script>
+    window.__BLOCKS_DATA__ = {"block-0":{"type":"spring-sale","data":{"title":"Весенняя акция","description":"Встречаем весну со скидками","discount":"30%","primaryColor":"#4ADE80","secondaryColor":"#86EFAC","code":"SPRING30"}}};
+    window.__THEME__ = 'light';
+    console.log('📊 Blocks data loaded:', window.__BLOCKS_DATA__);
+  </script>
+
+  <!-- 🎭 React Hydration Bundle -->
+  <script src="/bundle.js"></script>
+  
+  <!-- 📱 Telegram WebApp Initialization -->
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      const tg = window.Telegram.WebApp;
+      tg.expand();
+      console.log('📱 Telegram WebApp initialized');
+    }
+  </script>
+</body>
+</html>

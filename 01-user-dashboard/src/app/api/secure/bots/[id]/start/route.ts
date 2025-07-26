@@ -1,27 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
-
-interface RouteParams {
-  params: {
-    id: string
+// Функция для получения URL webapp-bot сервиса
+const getWebappBotServiceUrl = () => {
+  if (process.env.NODE_ENV === 'production' || process.env.NEXT_PUBLIC_DEPLOYMENT_TARGET === 'docker') {
+    return 'http://teleshop-webapp-bot:8001'
   }
+  return 'http://localhost:8001'
 }
 
-export async function POST(request: NextRequest, { params }: RouteParams) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
   try {
-    const cookieStore = cookies()
-    const sessionToken = cookieStore.get('session_token')?.value
+    const sessionToken = request.cookies.get('session_token')?.value
     
     if (!sessionToken) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const response = await fetch(`${API_BASE_URL}/secure/bots/${params.id}/start`, {
+    const webappBotUrl = getWebappBotServiceUrl();
+    const response = await fetch(`${webappBotUrl}/bots/${params.id}/start`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${sessionToken}`,
@@ -30,21 +29,17 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     })
 
     if (!response.ok) {
-      const errorData = await response.text()
-      return NextResponse.json(
-        { error: 'Failed to start bot', details: errorData },
-        { status: response.status }
-      )
+      if (response.status === 404) {
+        return NextResponse.json({ error: 'Bot not found' }, { status: 404 })
+      }
+      throw new Error(`WebApp-Bot Service responded with status ${response.status}`)
     }
 
-    const result = await response.json()
-    return NextResponse.json(result)
+    const data = await response.json()
+    return NextResponse.json(data)
     
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error in /api/secure/bots/[id]/start POST:', error)
-    return NextResponse.json(
-      { error: 'Failed to start bot' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Failed to start bot' }, { status: 500 })
   }
 } 

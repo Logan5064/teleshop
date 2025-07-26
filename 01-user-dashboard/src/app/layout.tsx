@@ -20,11 +20,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased min-h-screen bg-background text-foreground`}>
+    <html lang="ru" suppressHydrationWarning className="h-full">
+      <body className={`${inter.variable} font-sans antialiased min-h-full bg-background text-foreground`}>
         <UserProvider>
           <BotProvider>
-            {children}
+            <div className="min-h-full">
+              {children}
+            </div>
           </BotProvider>
         </UserProvider>
       </body>

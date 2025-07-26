@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Sidebar from '@/components/Sidebar';
 import { useBot } from '@/lib/contexts/BotContext';
+import { API_CONFIG } from '@/lib/config';
 import { StatsCardSkeleton, ChartSkeleton, ContentLoader } from '@/components/LoadingStates';
 import {
   ChartBarIcon,
@@ -43,7 +44,9 @@ export default function AnalyticsPage() {
       
       try {
         setLoading(true);
-        const response = await fetch(`/api/analytics?shop_id=${selectedBot.id}`);
+        const response = await fetch(`${API_CONFIG.SECURE_URL}/analytics?shop_id=${selectedBot.id}`, {
+          credentials: 'include',
+        });
         if (!response.ok) {
           throw new Error('Ошибка загрузки аналитики');
         }

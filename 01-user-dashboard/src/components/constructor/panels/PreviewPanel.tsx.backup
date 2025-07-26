@@ -1,0 +1,1236 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { motion, Reorder } from 'framer-motion';
+import { BlockData } from '@/types/blocks';
+import { GlobalBackgroundSettings } from '@/types/constructor';
+import TelegramInlinePreview, { InlineButton } from '../TelegramInlinePreview';
+import ProductPagePreview, { ProductInfo } from '../ProductPagePreview';
+import CartPreview, { CartItem } from '../CartPreview';
+import ProfilePreview, { UserProfile } from '../ProfilePreview';
+import CheckoutPreview, { CheckoutItem } from '../CheckoutPreview';
+import CategoriesPreview, { CategoryItem } from '../CategoriesPreview';
+import { SettingsTabType } from './ActionPanel';
+
+// ============ НОВЫЕ БЛОКИ из @blocks/ ============
+
+// 📱 НОВЫЕ МЕНЮ (6 блоков) ✅
+import { 
+  FloatingMenu, 
+  WaveMenu, 
+  SegmentedMenu, 
+  AnimatedMenu, 
+  ShadowMenu, 
+  GlowMenu 
+} from '@blocks/menus';
+
+// 🎁 НОВЫЕ СКИДКИ (6 блоков) ✅  
+import {
+  SpringSale,
+  SaleTimer,
+  PromoCode,
+  ElegantOffer,
+  FlashSale,
+  RetroCoupon
+} from '@blocks/discounts';
+
+// 🏷️ НОВЫЕ КАТЕГОРИИ (5 блоков) ✅
+import {
+  VideoCardCategories,
+  CarouselCategories,
+  CardStyleCategories,
+  ListStyleCategories,
+  ImageCategories
+} from '@blocks/categories';
+
+// 🎢 НОВЫЕ СЛАЙДЕРЫ (4 блоков) ✅
+import {
+  Carousel3DSlider,
+  VerticalSlider,
+  StackSlider,
+  FadeSlider
+} from '@blocks/sliders';
+
+// ============ СТАРЫЕ БЛОКИ (пока оставляем) ============
+import { 
+  PercentageBanner, 
+  LimitedOffer, 
+  SeasonalSale, 
+  FreeShipping, 
+  BundleOffer, 
+  MemberDiscount
+} from '../blocks/discounts';
+
+import { MoonIcon, SunIcon, PlusIcon } from '@heroicons/react/24/outline';
+
+interface PreviewPanelProps {
+  blocks: BlockData[];
+  onBlocksReorder: (newBlocks: BlockData[]) => void;
+  onBlockSelect: (index: number) => void;
+  selectedBlockIndex: number | null;
+  onBlockDelete: (index: number) => void;
+  onBlockDuplicate: (index: number) => void;
+  onBlockDrop: (blockType: string) => void;
+  globalBackground?: GlobalBackgroundSettings;
+  // Новые пропсы для единственного меню
+  bottomMenu?: BlockData | null;
+  onBottomMenuSet: (menuBlock: BlockData) => void;
+  onBottomMenuDelete: () => void;
+  // 📱 НОВЫЕ ПРОПСЫ ДЛЯ ИНЛАЙН ПРЕВЬЮ
+  activeTab?: SettingsTabType;
+  inlineMessageText?: string;
+  inlineButtons?: InlineButton[];
+  selectedInlineItem?: string | null;
+  onInlineButtonClick?: (buttonId: string) => void;
+  onInlineMessageClick?: () => void;
+  // 📱 НОВЫЕ ПРОПСЫ ДЛЯ СТРАНИЦЫ ТОВАРА
+  selectedProduct?: any;
+  productInfo?: ProductInfo;
+  showGallery?: boolean;
+  showDescription?: boolean;
+  showCharacteristics?: boolean;
+  showReviews?: boolean;
+  showRelated?: boolean;
+  buttonText?: string;
+  buttonStyle?: 'primary' | 'secondary' | 'outline';
+  
+  // 🛒 НОВЫЕ ПРОПСЫ ДЛЯ КОРЗИНЫ
+  cartStyle?: 'sidebar' | 'modal';
+  showQuantity?: boolean;
+  showTotalPrice?: boolean;
+  showContinueShopping?: boolean;
+  showEmptyCartMessage?: boolean;
+  cartCurrency?: string;
+  cartItems?: CartItem[];
+  
+  // 👤 НОВЫЕ ПРОПСЫ ДЛЯ ПРОФИЛЯ
+  profileShowAvatar?: boolean;
+  profileShowName?: boolean;
+  profileShowEmail?: boolean;
+  profileShowPhone?: boolean;
+  profileShowOrderHistory?: boolean;
+  profileAllowEdit?: boolean;
+  userProfile?: UserProfile;
+  
+  // 🛒 НОВЫЕ ПРОПСЫ ДЛЯ ОФОРМЛЕНИЯ ЗАКАЗА
+  checkoutRequirePhone?: boolean;
+  checkoutRequireEmail?: boolean;
+  checkoutRequireAddress?: boolean;
+  checkoutEnableDelivery?: boolean;
+  checkoutEnablePickup?: boolean;
+  checkoutPaymentMethod?: 'multiple' | 'card' | 'cash';
+  checkoutAutoConfirm?: boolean;
+  checkoutItems?: CheckoutItem[];
+  checkoutCurrency?: string;
+  
+  // 📂 НОВЫЕ ПРОПСЫ ДЛЯ КАТЕГОРИЙ
+  categoriesShowImages?: boolean;
+  categoriesShowDescription?: boolean;
+  categoriesShowProductCount?: boolean;
+  categoriesShowSubcategories?: boolean;
+  categoriesLayoutStyle?: 'grid' | 'list' | 'cards';
+  categoriesColumnsCount?: number;
+  categoriesEnableSearch?: boolean;
+  categoriesEnableFilters?: boolean;
+  categoriesSortBy?: 'name' | 'count' | 'custom';
+  categories?: CategoryItem[];
+  
+  // 🏪 ОБЩИЕ ПРОПСЫ
+  shopId?: number;
+  selectedBot?: any;
+}
+
+export default function PreviewPanel({
+  blocks,
+  onBlocksReorder,
+  onBlockSelect,
+  selectedBlockIndex,
+  onBlockDelete,
+  onBlockDuplicate,
+  onBlockDrop,
+  globalBackground,
+  bottomMenu,
+  onBottomMenuSet,
+  onBottomMenuDelete,
+  // 📱 НОВЫЕ ПРОПСЫ ДЛЯ ИНЛАЙН ПРЕВЬЮ
+  activeTab,
+  inlineMessageText,
+  inlineButtons,
+  selectedInlineItem,
+  onInlineButtonClick,
+  onInlineMessageClick,
+  // 📱 НОВЫЕ ПРОПСЫ ДЛЯ СТРАНИЦЫ ТОВАРА
+  selectedProduct,
+  productInfo,
+  showGallery,
+  showDescription,
+  showCharacteristics,
+  showReviews,
+  showRelated,
+  buttonText,
+  buttonStyle,
+  
+  // 🛒 НОВЫЕ ПРОПСЫ ДЛЯ КОРЗИНЫ
+  cartStyle,
+  showQuantity,
+  showTotalPrice,
+  showContinueShopping,
+  showEmptyCartMessage,
+  cartCurrency,
+  cartItems,
+  
+  // 👤 НОВЫЕ ПРОПСЫ ДЛЯ ПРОФИЛЯ
+  profileShowAvatar,
+  profileShowName,
+  profileShowEmail,
+  profileShowPhone,
+  profileShowOrderHistory,
+  profileAllowEdit,
+  userProfile,
+  
+  // 🛒 НОВЫЕ ПРОПСЫ ДЛЯ ОФОРМЛЕНИЯ ЗАКАЗА
+  checkoutRequirePhone,
+  checkoutRequireEmail,
+  checkoutRequireAddress,
+  checkoutEnableDelivery,
+  checkoutEnablePickup,
+  checkoutPaymentMethod,
+  checkoutAutoConfirm,
+  checkoutItems,
+  checkoutCurrency,
+  
+  // 📂 НОВЫЕ ПРОПСЫ ДЛЯ КАТЕГОРИЙ
+  categoriesShowImages,
+  categoriesShowDescription,
+  categoriesShowProductCount,
+  categoriesShowSubcategories,
+  categoriesLayoutStyle,
+  categoriesColumnsCount,
+  categoriesEnableSearch,
+  categoriesEnableFilters,
+  categoriesSortBy,
+  categories,
+  
+  // 🏪 ОБЩИЕ ПРОПСЫ
+  shopId,
+  selectedBot
+}: PreviewPanelProps) {
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [currentTheme, setCurrentTheme] = useState<'light' | 'dark'>('light');
+  const [forceRerender, setForceRerender] = useState(0);
+  const [selectedMenuIndex, setSelectedMenuIndex] = useState(0); // Для bottom menu
+
+  // 📱 ПРОВЕРКА РЕЖИМОВ ПРЕВЬЮ
+  const isTelegramMode = activeTab === 'inline-settings'
+  const isProductPageMode = activeTab === 'product-card'
+  const isCartMode = activeTab === 'cart'
+  const isProfileMode = activeTab === 'profile'
+  const isCheckoutMode = activeTab === 'checkout'
+  const isCategoriesMode = activeTab === 'categories'
+
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-tg-theme', 'light');
+    const root = document.documentElement;
+    root.style.setProperty('--tg-theme-bg-color', '#ffffff');
+    root.style.setProperty('--tg-theme-text-color', '#000000');
+    root.style.setProperty('--tg-theme-hint-color', '#999999');
+    root.style.setProperty('--tg-theme-secondary-bg-color', '#f4f4f5');
+    root.style.setProperty('--tg-theme-section-bg-color', '#ffffff');
+    root.style.setProperty('--tg-theme-section-separator-color', '#e2e8f0');
+  }, []);
+
+  const getPhoneBackgroundStyle = () => {
+    if (!globalBackground?.enabled) {
+      return {
+        backgroundColor: 'var(--tg-theme-bg-color)',
+        color: 'var(--tg-theme-text-color)'
+      }
+    }
+
+    const baseStyle: React.CSSProperties = {
+      color: 'var(--tg-theme-text-color)',
+      transition: 'all 0.3s ease'
+    }
+
+    switch (globalBackground.backgroundType) {
+      case 'solid':
+        return {
+          ...baseStyle,
+          backgroundColor: globalBackground.backgroundColor || '#000000',
+          opacity: (globalBackground.backgroundOpacity || 100) / 100
+        }
+      
+      case 'gradient':
+        const direction = globalBackground.gradientDirection || 'diagonal'
+        const colors = globalBackground.gradientColors || ['#6366f1', '#8b5cf6']
+        const gradientMap = {
+          horizontal: 'to right',
+          vertical: 'to bottom', 
+          diagonal: 'to bottom right',
+          radial: 'radial-gradient(circle'
+        }
+        
+        const gradientStyle = direction === 'radial' 
+          ? `radial-gradient(circle, ${colors.join(', ')})`
+          : `linear-gradient(${gradientMap[direction]}, ${colors.join(', ')})`
+        
+        return {
+          ...baseStyle,
+          background: gradientStyle,
+          opacity: (globalBackground.gradientOpacity || 100) / 100
+        }
+      
+      default:
+        return baseStyle
+    }
+  }
+
+  const toggleTheme = () => {
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    setCurrentTheme(newTheme);
+    
+    document.documentElement.setAttribute('data-tg-theme', newTheme);
+    
+    const phoneScreen = document.querySelector('.telegram-screen');
+    if (phoneScreen) {
+      if (newTheme === 'dark') {
+        phoneScreen.classList.add('tg-theme-dark');
+      } else {
+        phoneScreen.classList.remove('tg-theme-dark');
+      }
+    }
+    
+    const root = document.documentElement;
+    if (newTheme === 'dark') {
+      root.style.setProperty('--tg-theme-bg-color', '#1a1a1a');
+      root.style.setProperty('--tg-theme-text-color', '#ffffff');
+      root.style.setProperty('--tg-theme-hint-color', '#a1a1aa');
+      root.style.setProperty('--tg-theme-secondary-bg-color', '#2d2d2d');
+      root.style.setProperty('--tg-theme-section-bg-color', '#262626');
+      root.style.setProperty('--tg-theme-section-separator-color', '#404040');
+    } else {
+      root.style.setProperty('--tg-theme-bg-color', '#ffffff');
+      root.style.setProperty('--tg-theme-text-color', '#000000');
+      root.style.setProperty('--tg-theme-hint-color', '#999999');
+      root.style.setProperty('--tg-theme-secondary-bg-color', '#f4f4f5');
+      root.style.setProperty('--tg-theme-section-bg-color', '#ffffff');
+      root.style.setProperty('--tg-theme-section-separator-color', '#e2e8f0');
+    }
+
+    setForceRerender(prev => prev + 1);
+    console.log(`🎨 Тема переключена на: ${newTheme}`);
+  };
+
+  const renderBlock = (block: BlockData, index: number) => {
+    const isSelected = selectedBlockIndex === index;
+
+    const blockProps = {
+      onClick: () => onBlockSelect(index),
+      isSelected,
+      hasGlobalBackground: globalBackground?.enabled || false
+    }
+
+    // Безопасные данные блока с проверкой
+    const blockData = block.data || {};
+
+    // Дефолтные данные для меню (НОВАЯ СТРУКТУРА ✅)
+    const defaultMenuItems = [
+      { id: 'home', title: 'Главная', icon: '🏠' },
+      { id: 'search', title: 'Поиск', icon: '🔍' },
+      { id: 'favorites', title: 'Избранное', icon: '❤️' },
+      { id: 'cart', title: 'Корзина', icon: '🛒' },
+      { id: 'profile', title: 'Профиль', icon: '👤' }
+    ];
+
+    switch (block.type) {
+      // ============ НОВЫЕ МЕНЮ (6 блоков) ✅ ============
+      case 'floating-menu':
+        return (
+          <div className="p-4">
+            <FloatingMenu 
+              data={{
+                items: (blockData as any).items || defaultMenuItems,
+                selectedIndex: (blockData as any).selectedIndex || 0,
+                primaryColor: (blockData as any).primaryColor,
+                backgroundColor: (blockData as any).backgroundColor
+              }}
+              onItemSelected={(index) => console.log('Menu item selected:', index)}
+            />
+          </div>
+        );
+      
+      case 'wave-menu':
+        return (
+          <div className="p-4">
+            <WaveMenu 
+              data={{
+                items: (blockData as any).items || defaultMenuItems,
+                selectedIndex: (blockData as any).selectedIndex || 0,
+                primaryColor: (blockData as any).primaryColor,
+                waveColor: (blockData as any).waveColor
+              }}
+              onItemSelected={(index) => console.log('Menu item selected:', index)}
+            />
+          </div>
+        );
+      
+      case 'segmented-menu':
+        return (
+          <div className="p-4">
+            <SegmentedMenu 
+              data={{
+                items: (blockData as any).items || defaultMenuItems,
+                selectedIndex: (blockData as any).selectedIndex || 0,
+                primaryColor: (blockData as any).primaryColor,
+                backgroundColor: (blockData as any).backgroundColor
+              }}
+              onItemSelected={(index) => console.log('Menu item selected:', index)}
+            />
+          </div>
+        );
+      
+      case 'animated-menu':
+        return (
+          <div className="p-4">
+            <AnimatedMenu 
+              data={{
+                items: (blockData as any).items || defaultMenuItems,
+                selectedIndex: (blockData as any).selectedIndex || 0,
+                animation: (blockData as any).animation || 'bounce',
+                primaryColor: (blockData as any).primaryColor
+              }}
+              onItemSelected={(index) => console.log('Menu item selected:', index)}
+            />
+          </div>
+        );
+      
+      case 'shadow-menu':
+        return (
+          <div className="p-4">
+            <ShadowMenu 
+              data={{
+                items: (blockData as any).items || defaultMenuItems,
+                selectedIndex: (blockData as any).selectedIndex || 0,
+                primaryColor: (blockData as any).primaryColor,
+                shadowColor: (blockData as any).shadowColor
+              }}
+              onItemSelected={(index) => console.log('Menu item selected:', index)}
+            />
+          </div>
+        );
+      
+      case 'glow-menu':
+        return (
+          <div className="p-4">
+            <GlowMenu 
+              data={{
+                items: (blockData as any).items || defaultMenuItems,
+                selectedIndex: (blockData as any).selectedIndex || 0,
+                animation: (blockData as any).animation || 'pulse',
+                primaryColor: (blockData as any).primaryColor,
+                glowColor: (blockData as any).glowColor
+              }}
+              onItemSelected={(index) => console.log('Menu item selected:', index)}
+            />
+          </div>
+        );
+
+      // ============ СТАРЫЕ БЛОКИ СКИДОК (пока оставляем) ============
+      case 'percentage-banner':
+        return (
+          <div className="p-4">
+            <PercentageBanner 
+              data={{
+                title: (blockData as any).title || 'Супер скидка!',
+                discount: (blockData as any).discount || '50%',
+                description: (blockData as any).description || 'Скидка на все товары',
+                primaryColor: (blockData as any).primaryColor,
+                secondaryColor: (blockData as any).secondaryColor
+              }}
+            />
+          </div>
+        );
+
+      case 'limited-offer':
+        return (
+          <div className="p-4">
+            <LimitedOffer 
+              data={{
+                title: (blockData as any).title || 'Ограниченное предложение',
+                discount: (blockData as any).discount || '30%',
+                description: (blockData as any).description || 'Только сегодня!',
+                primaryColor: (blockData as any).primaryColor
+              }}
+            />
+          </div>
+        );
+
+      case 'seasonal-sale':
+        return (
+          <div className="p-4">
+            <SeasonalSale 
+              data={{
+                title: (blockData as any).title || 'Сезонная распродажа',
+                discount: (blockData as any).discount || '70%',
+                description: (blockData as any).description || 'Зимняя коллекция',
+                primaryColor: (blockData as any).primaryColor,
+                secondaryColor: (blockData as any).secondaryColor
+              }}
+            />
+          </div>
+        );
+
+      case 'free-shipping':
+        return (
+          <div className="p-4">
+            <FreeShipping 
+              data={{
+                title: (blockData as any).title || 'Бесплатная доставка',
+                discount: (blockData as any).discount || '',
+                description: (blockData as any).description || 'При заказе от 2000₽',
+                primaryColor: (blockData as any).primaryColor
+              }}
+            />
+          </div>
+        );
+
+      case 'bundle-offer':
+        return (
+          <div className="p-4">
+            <BundleOffer 
+              data={{
+                title: (blockData as any).title || 'Комплект со скидкой',
+                discount: (blockData as any).discount || '25%',
+                description: (blockData as any).description || 'При покупке 3 товаров',
+                primaryColor: (blockData as any).primaryColor
+              }}
+            />
+          </div>
+        );
+
+      case 'member-discount':
+        return (
+          <div className="p-4">
+            <MemberDiscount 
+              data={{
+                title: (blockData as any).title || 'Скидка участникам',
+                discount: (blockData as any).discount || '15%',
+                description: (blockData as any).description || 'Эксклюзивная скидка',
+                primaryColor: (blockData as any).primaryColor
+              }}
+            />
+          </div>
+        );
+
+      // ============ НОВЫЕ БЛОКИ СКИДОК (6 блоков) ✅ ============
+      case 'spring-sale':
+        return (
+          <div className="p-4">
+            <SpringSale 
+              data={{
+                title: (blockData as any).title || 'Весенняя акция',
+                description: (blockData as any).description || 'Встречаем весну со скидками',
+                discount: (blockData as any).discount || '30%',
+                primaryColor: (blockData as any).primaryColor || '#4ADE80',
+                secondaryColor: (blockData as any).secondaryColor || '#86EFAC',
+                code: (blockData as any).code || 'SPRING30'
+              }}
+              onTap={() => console.log('Spring sale clicked')}
+            />
+          </div>
+        );
+
+      case 'sale-timer':
+        return (
+          <div className="p-4">
+            <SaleTimer 
+              data={{
+                title: (blockData as any).title || 'Финальная распродажа',
+                description: (blockData as any).description || 'Скидки только сегодня',
+                discount: (blockData as any).discount || '50%',
+                primaryColor: (blockData as any).primaryColor || '#EF4444',
+                secondaryColor: (blockData as any).secondaryColor || '#F87171',
+                hours: (blockData as any).hours || 2,
+                minutes: (blockData as any).minutes || 15,
+                seconds: (blockData as any).seconds || 30
+              }}
+              onTap={() => console.log('Sale timer clicked')}
+            />
+          </div>
+        );
+
+      case 'promo-code':
+        return (
+          <div className="p-4">
+            <PromoCode 
+              data={{
+                title: (blockData as any).title || 'Промо-код',
+                description: (blockData as any).description || 'Скидка 25% на первый заказ',
+                discount: (blockData as any).discount || '25%',
+                primaryColor: (blockData as any).primaryColor || '#8B5CF6',
+                secondaryColor: (blockData as any).secondaryColor || '#A78BFA',
+                code: (blockData as any).code || 'FIRST25'
+              }}
+              onTap={() => console.log('Promo code clicked')}
+            />
+          </div>
+        );
+
+      case 'elegant-offer':
+        return (
+          <div className="p-4">
+            <ElegantOffer 
+              data={{
+                title: (blockData as any).title || 'Эксклюзивное предложение',
+                description: (blockData as any).description || 'Только для VIP клиентов',
+                discount: (blockData as any).discount || '40%',
+                primaryColor: (blockData as any).primaryColor || '#6366F1',
+                secondaryColor: (blockData as any).secondaryColor || '#8B5CF6',
+                buttonText: (blockData as any).buttonText || 'Получить скидку'
+              }}
+              onTap={() => console.log('Elegant offer clicked')}
+            />
+          </div>
+        );
+
+      case 'flash-sale':
+        return (
+          <div className="p-4">
+            <FlashSale 
+              data={{
+                title: (blockData as any).title || '⚡ FLASH SALE',
+                description: (blockData as any).description || 'Мгновенные скидки',
+                discount: (blockData as any).discount || '60%',
+                primaryColor: (blockData as any).primaryColor || '#F59E0B',
+                secondaryColor: (blockData as any).secondaryColor || '#FDE68A',
+                oldPrice: (blockData as any).oldPrice || '1999₽',
+                newPrice: (blockData as any).newPrice || '799₽'
+              }}
+              onTap={() => console.log('Flash sale clicked')}
+            />
+          </div>
+        );
+
+      case 'retro-coupon':
+        return (
+          <div className="p-4">
+            <RetroCoupon 
+              data={{
+                title: (blockData as any).title || 'ВИНТАЖНАЯ СКИДКА',
+                description: (blockData as any).description || 'Ретро предложение',
+                discount: (blockData as any).discount || '30%',
+                primaryColor: (blockData as any).primaryColor || '#D97706',
+                secondaryColor: (blockData as any).secondaryColor || '#FCD34D',
+                validUntil: (blockData as any).validUntil || '31.12.2024',
+                code: (blockData as any).code || 'RETRO30'
+              }}
+              onTap={() => console.log('Retro coupon clicked')}
+            />
+          </div>
+        );
+
+      // ============ НОВЫЕ КАТЕГОРИИ (5 блоков) ✅ ============
+      case 'video-card-categories':
+        return (
+          <div className="p-4">
+            <VideoCardCategories 
+              data={{
+                title: (blockData as any).title || 'Видео категории',
+                categories: (blockData as any).categories,
+                showCount: (blockData as any).showCount !== false
+              }}
+              onCategoryClick={(category) => console.log('Category clicked:', category)}
+              onTap={() => console.log('Video card categories clicked')}
+            />
+          </div>
+        );
+
+      case 'carousel-categories':
+        return (
+          <div className="p-4">
+            <CarouselCategories 
+              data={{
+                title: (blockData as any).title || 'Карусель категорий',
+                categories: (blockData as any).categories,
+                showCount: (blockData as any).showCount !== false
+              }}
+              onCategoryClick={(category) => console.log('Category clicked:', category)}
+              onTap={() => console.log('Carousel categories clicked')}
+            />
+          </div>
+        );
+
+      case 'card-style-categories':
+        return (
+          <div className="p-4">
+            <CardStyleCategories 
+              data={{
+                title: (blockData as any).title || 'Стиль карточек',
+                categories: (blockData as any).categories,
+                showCount: (blockData as any).showCount !== false
+              }}
+              onCategoryClick={(category) => console.log('Category clicked:', category)}
+              onTap={() => console.log('Card style categories clicked')}
+            />
+          </div>
+        );
+
+      case 'list-style-categories':
+        return (
+          <div className="p-4">
+            <ListStyleCategories 
+              data={{
+                title: (blockData as any).title || 'Список категорий',
+                categories: (blockData as any).categories,
+                showCount: (blockData as any).showCount !== false
+              }}
+              onCategoryClick={(category) => console.log('Category clicked:', category)}
+              onTap={() => console.log('List style categories clicked')}
+            />
+          </div>
+        );
+
+      case 'image-categories':
+        return (
+          <div className="p-4">
+            <ImageCategories 
+              data={{
+                title: (blockData as any).title || 'Изображения категорий',
+                categories: (blockData as any).categories,
+                showCount: (blockData as any).showCount !== false
+              }}
+              onCategoryClick={(category) => console.log('Category clicked:', category)}
+              onTap={() => console.log('Image categories clicked')}
+            />
+          </div>
+        );
+
+      // ============ НОВЫЕ СЛАЙДЕРЫ (4 блока) ✅ ============
+      case 'carousel-3d-slider':
+        return (
+          <div className="p-4">
+            <Carousel3DSlider 
+              data={{
+                title: (blockData as any).title || '3D карусель',
+                items: (blockData as any).items,
+                autoplay: (blockData as any).autoplay !== false,
+                showDots: (blockData as any).showDots !== false,
+                duration: (blockData as any).duration || 4000
+              }}
+              onSlideChange={(index) => console.log('Slide changed:', index)}
+              onTap={() => console.log('3D carousel clicked')}
+            />
+          </div>
+        );
+
+      case 'vertical-slider':
+        return (
+          <div className="p-4">
+            <VerticalSlider 
+              data={{
+                title: (blockData as any).title || 'Вертикальный слайдер',
+                items: (blockData as any).items,
+                autoplay: (blockData as any).autoplay !== false,
+                showIndicators: (blockData as any).showIndicators !== false,
+                duration: (blockData as any).duration || 3500
+              }}
+              onSlideChange={(index) => console.log('Slide changed:', index)}
+              onTap={() => console.log('Vertical slider clicked')}
+            />
+          </div>
+        );
+
+      case 'stack-slider':
+        return (
+          <div className="p-4">
+            <StackSlider 
+              data={{
+                title: (blockData as any).title || 'Стек слайдер',
+                items: (blockData as any).items,
+                autoplay: (blockData as any).autoplay !== false,
+                showProgress: (blockData as any).showProgress !== false,
+                duration: (blockData as any).duration || 4000
+              }}
+              onSlideChange={(index) => console.log('Slide changed:', index)}
+              onTap={() => console.log('Stack slider clicked')}
+            />
+          </div>
+        );
+
+      case 'fade-slider':
+        return (
+          <div className="p-4">
+            <FadeSlider 
+              data={{
+                title: (blockData as any).title || 'Fade слайдер',
+                items: (blockData as any).items,
+                autoplay: (blockData as any).autoplay !== false,
+                showDots: (blockData as any).showDots !== false,
+                duration: (blockData as any).duration || 5000,
+                fadeSpeed: (blockData as any).fadeSpeed || 800
+              }}
+              onSlideChange={(index) => console.log('Slide changed:', index)}
+              onTap={() => console.log('Fade slider clicked')}
+            />
+          </div>
+        );
+
+      default:
+        return (
+          <div className="p-4 border border-gray-200 rounded-lg">
+            <div className="text-gray-500">
+              Блок типа {block.type} пока не реализован
+            </div>
+          </div>
+        );
+    }
+  };
+
+  // Функция для рендера bottom menu (фиксированного меню) ✅ ОБНОВЛЕНА
+  const renderBottomMenu = (menuBlock: BlockData) => {
+    if (!menuBlock) return null;
+    
+    // Дефолтные данные для меню (НОВАЯ СТРУКТУРА ✅)
+    const defaultMenuItems = [
+      { id: 'home', title: 'Главная', icon: '🏠' },
+      { id: 'search', title: 'Поиск', icon: '🔍' },
+      { id: 'favorites', title: 'Избранное', icon: '❤️' },
+      { id: 'cart', title: 'Корзина', icon: '🛒' },
+      { id: 'profile', title: 'Профиль', icon: '👤' }
+    ];
+
+    const menuData = {
+      items: menuBlock.data?.items || defaultMenuItems,
+      selectedIndex: selectedMenuIndex,
+      primaryColor: menuBlock.data?.primaryColor,
+      backgroundColor: menuBlock.data?.backgroundColor,
+      waveColor: menuBlock.data?.waveColor,
+      glowColor: menuBlock.data?.glowColor,
+      shadowColor: menuBlock.data?.shadowColor,
+      animation: menuBlock.data?.animation
+    };
+
+    const commonStyle = {
+      margin: 0,
+      maxWidth: '100%',
+      borderRadius: 0,
+      boxShadow: '0 -2px 8px rgba(0,0,0,0.1)'
+    };
+
+    // Рендерим нужный тип меню с НОВОЙ СТРУКТУРОЙ
+    switch (menuBlock.type) {
+      case 'floating-menu':
+        return (
+          <FloatingMenu 
+            data={menuData}
+            style={commonStyle}
+            className="bottom-navigation-menu"
+            onItemSelected={(index) => setSelectedMenuIndex(index)}
+          />
+        );
+      case 'wave-menu':
+        return (
+          <WaveMenu 
+            data={menuData}
+            style={commonStyle}
+            className="bottom-navigation-menu"
+            onItemSelected={(index) => setSelectedMenuIndex(index)}
+          />
+        );
+      case 'segmented-menu':
+        return (
+          <SegmentedMenu 
+            data={menuData}
+            style={commonStyle}
+            className="bottom-navigation-menu"
+            onItemSelected={(index) => setSelectedMenuIndex(index)}
+          />
+        );
+      case 'animated-menu':
+        return (
+          <AnimatedMenu 
+            data={menuData}
+            style={commonStyle}
+            className="bottom-navigation-menu"
+            onItemSelected={(index) => setSelectedMenuIndex(index)}
+          />
+        );
+      case 'shadow-menu':
+        return (
+          <ShadowMenu 
+            data={menuData}
+            style={commonStyle}
+            className="bottom-navigation-menu"
+            onItemSelected={(index) => setSelectedMenuIndex(index)}
+          />
+        );
+      case 'glow-menu':
+        return (
+          <GlowMenu 
+            data={menuData}
+            style={commonStyle}
+            className="bottom-navigation-menu"
+            onItemSelected={(index) => setSelectedMenuIndex(index)}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    console.log('Drag over triggered')
+    setIsDragOver(true);
+  };
+
+  const handleDragEnter = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    console.log('Drag enter triggered')
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    console.log('Drag leave triggered')
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = e.clientX;
+    const y = e.clientY;
+    
+    if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+      setIsDragOver(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    
+    const blockType = e.dataTransfer.getData('text/plain');
+    if (!blockType) return;
+    
+    // Список типов меню
+    const menuTypes = ['floating-menu', 'wave-menu', 'segmented-menu', 'animated-menu', 'shadow-menu', 'glow-menu'];
+    
+    if (menuTypes.includes(blockType)) {
+      // Если это меню - заменяем bottomMenu
+      const newMenuBlock: BlockData = {
+        id: `menu-${Date.now()}`,
+        type: blockType as any,
+        data: {}, // Будет заполнено дефолтными данными
+        order: 0 // Добавляем обязательное поле order
+      };
+      onBottomMenuSet(newMenuBlock);
+    } else {
+      // Обычные блоки добавляем в список
+      onBlockDrop(blockType);
+    }
+  };
+
+  return (
+    <div className="flex-1 relative h-full">
+      {!globalBackground?.enabled && (
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-100/20" />
+      )}
+      
+      <div className="absolute top-4 right-4 z-20">
+        <button
+          onClick={toggleTheme}
+          className="theme-toggle-button flex items-center gap-2 px-3 py-2 rounded-xl font-medium"
+          title={`Переключить на ${currentTheme === 'light' ? 'темную' : 'светлую'} тему`}
+        >
+          {currentTheme === 'light' ? (
+            <MoonIcon className="w-4 h-4" style={{ color: '#374151' }} />
+          ) : (
+            <SunIcon className="w-4 h-4" style={{ color: '#374151' }} />
+          )}
+          <span className="text-sm" style={{ color: '#374151' }}>
+            {currentTheme === 'light' ? 'Темная' : 'Светлая'}
+          </span>
+        </button>
+      </div>
+      
+      <div className="absolute inset-0 flex items-center justify-center px-8 py-4">
+        <div className="relative flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/10 blur-xl transform translate-y-8 translate-x-4 rounded-[3rem]" />
+          
+          <div className="relative bg-slate-900 rounded-[3rem] p-3 shadow-2xl border border-slate-700">
+            <div className="relative bg-black rounded-[2.5rem] overflow-hidden" style={{ width: '338px', height: '731px' }}>
+              <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-29 h-5 bg-slate-900 rounded-b-2xl z-10" />
+              
+              <div 
+                className={`telegram-screen relative w-full h-full rounded-[2.5rem] overflow-hidden transition-all duration-300 ${
+                  isDragOver ? 'ring-4 ring-blue-400 ring-opacity-50' : ''
+                } ${currentTheme === 'dark' ? 'tg-theme-dark' : ''} ${
+                  globalBackground?.enabled ? 'has-global-background' : ''
+                }`}
+                onDragOver={handleDragOver}
+                onDragEnter={handleDragEnter}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                style={getPhoneBackgroundStyle()}
+              >
+                                  {/* 📱 УСЛОВНОЕ ОТОБРАЖЕНИЕ: TELEGRAM ПРЕВЬЮ, СТРАНИЦА ТОВАРА, КОРЗИНА, ПРОФИЛЬ, ОФОРМЛЕНИЕ ЗАКАЗА ИЛИ КАТЕГОРИИ */}
+                  {isTelegramMode ? (
+                    <TelegramInlinePreview
+                      messageText={inlineMessageText || ''}
+                      buttons={inlineButtons || []}
+                      botName={selectedBot?.shop_name}
+                    />
+                  ) : isCartMode ? (
+                    <CartPreview
+                      cartStyle={cartStyle || 'sidebar'}
+                      showQuantity={showQuantity ?? true}
+                      showTotalPrice={showTotalPrice ?? true}
+                      showContinueShopping={showContinueShopping ?? true}
+                      showEmptyCartMessage={showEmptyCartMessage ?? true}
+                      currency={cartCurrency || 'RUB'}
+                      botName={selectedBot?.shop_name}
+                    />
+                  ) : isProductPageMode ? (
+                    <ProductPagePreview
+                      showGallery={showGallery ?? true}
+                      showDescription={showDescription ?? true}
+                      showCharacteristics={showCharacteristics ?? true}
+                      showReviews={showReviews ?? true}
+                      showRelated={showRelated ?? true}
+                      buttonText={buttonText || 'Добавить в корзину'}
+                      buttonStyle={buttonStyle || 'primary'}
+                      product={selectedProduct}
+                      botName={selectedBot?.shop_name}
+                    />
+                  ) : isProfileMode ? (
+                    <ProfilePreview
+                      showAvatar={profileShowAvatar ?? true}
+                      showName={profileShowName ?? true}
+                      showEmail={profileShowEmail ?? true}
+                      showPhone={profileShowPhone ?? true}
+                      showOrderHistory={profileShowOrderHistory ?? true}
+                      allowEdit={profileAllowEdit ?? false}
+                      profile={userProfile}
+                      botName={selectedBot?.shop_name}
+                    />
+                  ) : isCheckoutMode ? (
+                    <CheckoutPreview
+                      requirePhone={checkoutRequirePhone ?? false}
+                      requireEmail={checkoutRequireEmail ?? false}
+                      requireAddress={checkoutRequireAddress ?? false}
+                      enableDelivery={checkoutEnableDelivery ?? false}
+                      enablePickup={checkoutEnablePickup ?? false}
+                      paymentMethod={checkoutPaymentMethod || 'multiple'}
+                      autoConfirm={checkoutAutoConfirm ?? false}
+                      items={checkoutItems || []}
+                      currency={checkoutCurrency || 'RUB'}
+                      botName={selectedBot?.shop_name}
+                    />
+                  ) : isCategoriesMode ? (
+                    <CategoriesPreview
+                      showImages={categoriesShowImages ?? true}
+                      showDescription={categoriesShowDescription ?? true}
+                      showProductCount={categoriesShowProductCount ?? true}
+                      showSubcategories={categoriesShowSubcategories ?? true}
+                      layoutStyle={categoriesLayoutStyle || 'grid'}
+                      columnsCount={categoriesColumnsCount || 2}
+                      enableSearch={categoriesEnableSearch ?? true}
+                      enableFilters={categoriesEnableFilters ?? true}
+                      sortBy={categoriesSortBy || 'name'}
+                      categories={categories || []}
+                      shopId={shopId}
+                      botName={selectedBot?.shop_name}
+                    />
+                  ) : (
+                    <div className="relative h-full overflow-y-auto">
+                      {/* Существующий контент с блоками */}
+                      <div className="min-h-full relative">
+                        
+                        <div 
+                          className="h-12 border-b flex items-center justify-between px-6 text-sm font-medium transition-colors duration-300"
+                          style={{
+                            backgroundColor: 'var(--tg-theme-secondary-bg-color)',
+                            borderBottomColor: 'var(--tg-theme-section-separator-color)',
+                            color: 'var(--tg-theme-text-color)'
+                          }}
+                        >
+                          <span>9:41</span>
+                          <span>TeleShop Bot</span>
+                          <div className="flex items-center gap-1">
+                            <div 
+                              className="w-4 h-2 rounded-sm"
+                              style={{ backgroundColor: 'var(--tg-theme-hint-color)' }}
+                            />
+                            <div 
+                              className="w-6 h-3 border rounded-sm"
+                              style={{ borderColor: 'var(--tg-theme-hint-color)' }}
+                            >
+                              <div className="w-4 h-1.5 bg-green-500 rounded-sm m-0.5" />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div 
+                          className={`flex-1 ${globalBackground?.enabled ? 'transparent-blocks' : ''}`}
+                          style={{ 
+                            height: bottomMenu ? 'calc(100% - 48px - 70px)' : 'calc(100% - 48px)',
+                            paddingBottom: bottomMenu ? '0' : '0'
+                          }}
+                          onDragOver={handleDragOver}
+                          onDragEnter={handleDragEnter}
+                          onDragLeave={handleDragLeave}
+                          onDrop={handleDrop}
+                        >
+                          <style jsx>{`
+                            .transparent-blocks :global(.bg-white) {
+                              background-color: transparent !important;
+                            }
+                            .transparent-blocks :global([style*="backgroundColor"]) {
+                              background-color: transparent !important;
+                            }
+                          `}</style>
+                          
+                          {blocks.length === 0 ? (
+                            <div 
+                              className="h-full flex flex-col items-center justify-center text-center p-8"
+                              onDragOver={handleDragOver}
+                              onDragEnter={handleDragEnter}
+                              onDragLeave={handleDragLeave}
+                              onDrop={handleDrop}
+                            >
+                              <div className="w-20 h-20 rounded-full bg-gradient-to-r from-blue-100 to-indigo-100 flex items-center justify-center mb-6">
+                                <svg className="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
+                                </svg>
+                              </div>
+                              <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--tg-theme-text-color)' }}>
+                                Начните создавать
+                              </h3>
+                              <p className="text-sm mb-6 leading-relaxed" style={{ color: 'var(--tg-theme-hint-color)' }}>
+                                Перетащите блоки из левой панели<br />
+                                или нажмите на них для добавления
+                              </p>
+                              <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--tg-theme-hint-color)' }}>
+                                <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" />
+                                <span>Готово к добавлению блоков</span>
+                              </div>
+                            </div>
+                          ) : (
+                            <div 
+                              className="h-full overflow-y-auto pb-6"
+                              onDragOver={handleDragOver}
+                              onDragEnter={handleDragEnter}
+                              onDragLeave={handleDragLeave}
+                              onDrop={handleDrop}
+                            >
+                              <Reorder.Group
+                                axis="y"
+                                values={blocks}
+                                onReorder={onBlocksReorder}
+                                className="min-h-full pb-4"
+                                key={`blocks-${forceRerender}`}
+                              >
+                                {blocks.map((block, index) => (
+                                  <Reorder.Item
+                                    key={block.id}
+                                    value={block}
+                                    className="relative group"
+                                  >
+                                    <motion.div
+                                      layoutId={block.id}
+                                      className={`relative transition-all duration-200 ${
+                                        selectedBlockIndex === index 
+                                          ? 'ring-2 ring-blue-500 ring-inset' 
+                                          : 'hover:ring-1 hover:ring-gray-300 hover:ring-inset'
+                                      }`}
+                                    >
+                                      <div className={`absolute left-2 top-1/2 transform -translate-y-1/2 w-1 h-8 bg-gray-300 rounded-full opacity-0 group-hover:opacity-100 transition-opacity ${
+                                        selectedBlockIndex === index ? 'opacity-100 bg-blue-500' : ''
+                                      }`} />
+                                      
+                                      <div className="relative">
+                                        {renderBlock(block, index)}
+                                      </div>
+                                      
+                                      {selectedBlockIndex === index && (
+                                        <div className="absolute inset-0 ring-2 ring-blue-500 ring-inset rounded-lg pointer-events-none" />
+                                      )}
+                                    </motion.div>
+                                  </Reorder.Item>
+                                ))}
+                              </Reorder.Group>
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* ФИКСИРОВАННОЕ МЕНЮ СНИЗУ (как в реальных приложениях) */}
+                        {bottomMenu && (
+                          <div 
+                            className="absolute bottom-0 left-0 right-0 z-50 group cursor-pointer"
+                            style={{
+                              backgroundColor: 'var(--tg-theme-bg-color)',
+                              borderTop: '1px solid var(--tg-theme-section-separator-color)'
+                            }}
+                            onClick={() => {
+                              // При клике на меню - переключаемся на настройки и очищаем выбранный блок
+                              onBlockSelect(-1); // Особый индекс для меню 
+                              // Можно добавить коллбек для переключения вкладки на настройки
+                            }}
+                          >
+                            {renderBottomMenu(bottomMenu)}
+                            
+                            {/* Кнопка удаления меню (показывается при hover) */}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation(); // Не вызываем клик на меню
+                                onBottomMenuDelete();
+                              }}
+                              className="absolute -top-8 right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center text-xs hover:bg-red-600"
+                              title="Удалить меню"
+                            >
+                              ×
+                            </button>
+
+                            {/* Индикатор что меню кликабельно */}
+                            <div className="absolute -top-6 left-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-xs text-gray-500 bg-white px-2 py-1 rounded shadow">
+                              Кликните для настроек
+                            </div>
+                          </div>
+                        )}
+                        
+                        {isDragOver && (
+                          <motion.div 
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="absolute inset-0 bg-blue-500/10 border-2 border-dashed border-blue-400 rounded-[2.5rem] flex items-center justify-center"
+                          >
+                            <div className="bg-white/90 backdrop-blur-sm rounded-xl p-4 shadow-lg">
+                              <div className="text-blue-600 font-medium">Отпустите для добавления блока</div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                
+                <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-28 h-1 bg-gray-300 rounded-full" />
+              </div>
+              
+              <div className="absolute left-0 top-24 w-1 h-12 bg-slate-600 rounded-l-sm" />
+              <div className="absolute left-0 top-40 w-1 h-8 bg-slate-600 rounded-l-sm" />
+              <div className="absolute left-0 top-52 w-1 h-8 bg-slate-600 rounded-l-sm" />
+              <div className="absolute right-0 top-36 w-1 h-16 bg-slate-600 rounded-r-sm" />
+            </div>
+          </div>
+          
+          <div className="absolute left-0 top-24 w-1 h-12 bg-slate-600 rounded-l-sm" />
+          <div className="absolute left-0 top-40 w-1 h-8 bg-slate-600 rounded-l-sm" />
+          <div className="absolute left-0 top-52 w-1 h-8 bg-slate-600 rounded-l-sm" />
+          <div className="absolute right-0 top-36 w-1 h-16 bg-slate-600 rounded-r-sm" />
+        </div>
+      </div>
+    </div>
+  );
+} 

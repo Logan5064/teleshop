@@ -38,9 +38,10 @@ from shared.utils.database import get_db
 import os
 from dotenv import load_dotenv
 
-# Загружаем конфигурацию
-load_dotenv('shared/config/config.env')
-load_dotenv('shared/config/auth_config.env')
+# Загружаем конфигурацию с абсолютными путями
+config_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config")
+load_dotenv(os.path.join(config_dir, "config.env"))
+load_dotenv(os.path.join(config_dir, "auth_config.env"))
 
 BOT_TOKEN = os.getenv("PLATFORM_BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
 
