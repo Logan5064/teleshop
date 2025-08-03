@@ -78,6 +78,7 @@ export interface Bot {
   user_id: number
   created_at: string
   updated_at: string
+  bot_settings?: any
 }
 
 export interface CreateBotRequest {

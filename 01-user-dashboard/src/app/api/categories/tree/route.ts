@@ -34,6 +34,10 @@ export async function GET(request: NextRequest) {
     const cookieStore = cookies();
     const sessionToken = cookieStore.get('session_token')?.value;
     
+    // Дополнительная отладка cookies
+    const allCookies = cookieStore.getAll();
+    console.log('🍪 All cookies:', allCookies.map(c => ({ name: c.name, hasValue: !!c.value })));
+    
     console.log('🍪 Session token present:', !!sessionToken)
     console.log('🍪 Session token length:', sessionToken?.length || 0)
     
@@ -49,16 +53,16 @@ export async function GET(request: NextRequest) {
     console.log('🌳 Categories Tree API: Using backend URL:', backendUrl);
     console.log('🌳 Requesting categories tree for shop_id:', shopId);
     
-    const response = await fetch(
-      `${backendUrl}/secure/categories/tree?shop_id=${shopId}`,
-      {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${sessionToken}`,
-          'Content-Type': 'application/json',
-        },
-      }
-    );
+    const url = `${backendUrl}/secure/categories/tree?shop_id=${shopId}`;
+    console.log('🌳 Fetching from URL:', url);
+    
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${sessionToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
 
     if (!response.ok) {
       console.error('❌ Backend response error:', response.status, response.statusText);

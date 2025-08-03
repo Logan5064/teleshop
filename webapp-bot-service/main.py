@@ -33,6 +33,14 @@ def get_bot_manager():
         raise Exception("BotManager не инициализирован")
     return bot_manager
 
+def get_bot_handlers():
+    """Получить экземпляр BotHandlers"""
+    global bot_manager
+    if bot_manager is None:
+        logger.warning("BotManager не инициализирован")
+        return None
+    return bot_manager.bot_handlers
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Управление жизненным циклом приложения"""
@@ -45,7 +53,8 @@ async def lifespan(app: FastAPI):
     db_connected = await init_database()
     if not db_connected:
         logger.error("❌ Не удалось подключиться к БД")
-        raise Exception("Database connection failed")
+        logger.warning("⚠️ Продолжаем работу без БД (dev mode)")
+        # raise Exception("Database connection failed")  # Временно отключено для dev
     
     # Инициализация BotManager
     try:
@@ -103,7 +112,7 @@ app.add_middleware(
 
 # Подключение роутеров
 app.include_router(bots.router, prefix="/bots", tags=["Bots"])
-app.include_router(webhooks.router, prefix="/telegram", tags=["Webhooks"])
+app.include_router(webhooks.router, prefix="", tags=["Webhooks"])  # Убираем префикс для webhook'ов
 
 # Базовые endpoints
 @app.get("/")

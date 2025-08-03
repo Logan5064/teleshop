@@ -172,6 +172,8 @@ async def update_bot(
             shop.bot_token = bot_data["bot_token"]
         if "bot_username" in bot_data:
             shop.bot_username = bot_data["bot_username"]
+        if "bot_settings" in bot_data:
+            shop.bot_settings = bot_data["bot_settings"]
             
         await db.commit()
         await db.refresh(shop)

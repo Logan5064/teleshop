@@ -91,7 +91,7 @@ services:
       - LOG_LEVEL=DEBUG
       - CORE_API_URL=http://backend:8000
       - CORE_API_TIMEOUT=30
-      - DATABASE_URL=postgresql+asyncpg://cloud_user:u61e&ke&!Ty1@ladixoofilad.beget.app:5432/default_db
+      - DATABASE_URL=postgresql+asyncpg://cloud_user:u61e%26ke%26!Ty1@ladixoofilad.beget.app:5432/default_db
       - TEST_MODE=true
     depends_on:
       - backend

@@ -14,6 +14,9 @@ import CartSettings from '../settings/CartSettings'
 import ProfileSettings from '../settings/ProfileSettings'
 import CheckoutSettings from '../settings/CheckoutSettings'
 import CategoriesSettings from '../settings/CategoriesSettings'
+import MenuSettingsComponent from '../settings/MenuSettingsComponent'
+import PageSettings from '../settings/PageSettings'
+
 
 interface Block {
   id: string
@@ -39,11 +42,14 @@ interface NewSettingsPanelProps {
   inlineMessageText?: string
   inlineButtons?: InlineButton[]
   selectedInlineItem?: string | null
+  buttonsPerRow?: number
   onInlineMessageTextChange?: (text: string) => void
   onInlineButtonAdd?: () => void
   onInlineButtonUpdate?: (buttonId: string, updates: Partial<InlineButton>) => void
   onInlineButtonDelete?: (buttonId: string) => void
   onInlineButtonReorder?: (fromIndex: number, toIndex: number) => void
+  onButtonsPerRowChange?: (buttonsPerRow: number) => void
+  onInlineSave?: () => void
 
   // 📱 НОВЫЕ ПРОПСЫ ДЛЯ СТРАНИЦЫ ТОВАРА
   selectedProductId?: number | null
@@ -130,6 +136,29 @@ interface NewSettingsPanelProps {
   onCategoriesEnableSearchChange?: (enable: boolean) => void
   onCategoriesEnableFiltersChange?: (enable: boolean) => void
   onCategoriesSortByChange?: (sortBy: 'name' | 'count' | 'custom') => void
+
+  // 📱 НОВЫЕ ПРОПСЫ ДЛЯ МЕНЮ
+  menuEnabled?: boolean
+  menuType?: 'floating-modern' | 'fullwidth-wave'
+  menuItems?: any[]
+  menuPrimaryColor?: string
+  menuBackgroundColor?: string
+  menuWaveColor?: string
+  menuGlowColor?: string
+  menuShadowColor?: string
+  menuAnimation?: boolean
+  onMenuEnabledChange?: (enabled: boolean) => void
+  onMenuTypeChange?: (type: string) => void
+  onMenuItemsChange?: (items: any[]) => void
+  onMenuPrimaryColorChange?: (color: string) => void
+  onMenuBackgroundColorChange?: (color: string) => void
+  onMenuWaveColorChange?: (color: string) => void
+  onMenuGlowColorChange?: (color: string) => void
+  onMenuShadowColorChange?: (color: string) => void
+  onMenuAnimationChange?: (animation: boolean) => void
+  // Для совместимости (старые пропсы)
+  bottomMenu?: any
+  onBottomMenuUpdate?: (updates: any) => void
 }
 
 export default function NewSettingsPanel({
@@ -145,11 +174,14 @@ export default function NewSettingsPanel({
   inlineMessageText,
   inlineButtons,
   selectedInlineItem,
+  buttonsPerRow,
   onInlineMessageTextChange,
   onInlineButtonAdd,
   onInlineButtonUpdate,
   onInlineButtonDelete,
   onInlineButtonReorder,
+  onButtonsPerRowChange,
+  onInlineSave,
   // 📱 НОВЫЕ ПРОПСЫ ДЛЯ СТРАНИЦЫ ТОВАРА
   selectedProductId,
   showGallery,
@@ -234,7 +266,30 @@ export default function NewSettingsPanel({
   onCategoriesColumnsCountChange,
   onCategoriesEnableSearchChange,
   onCategoriesEnableFiltersChange,
-  onCategoriesSortByChange
+  onCategoriesSortByChange,
+
+  // 📱 НОВЫЕ ПРОПСЫ ДЛЯ МЕНЮ
+  menuEnabled,
+  menuType,
+  menuItems,
+  menuPrimaryColor,
+  menuBackgroundColor,
+  menuWaveColor,
+  menuGlowColor,
+  menuShadowColor,
+  menuAnimation,
+  onMenuEnabledChange,
+  onMenuTypeChange,
+  onMenuItemsChange,
+  onMenuPrimaryColorChange,
+  onMenuBackgroundColorChange,
+  onMenuWaveColorChange,
+  onMenuGlowColorChange,
+  onMenuShadowColorChange,
+  onMenuAnimationChange,
+  // Для совместимости (старые пропсы)
+  bottomMenu,
+  onBottomMenuUpdate
 }: NewSettingsPanelProps) {
   const selectedBlock = selectedBlockIndex !== null ? blocks[selectedBlockIndex] : null
 
@@ -248,7 +303,8 @@ export default function NewSettingsPanel({
       'cart': 'Корзина',
       'profile': 'Профиль',
       'checkout': 'Оформление заказа',
-      'categories': 'Категории'
+      'categories': 'Категории',
+      'menu': 'Меню навигации'
     }
     return titles[tab]
   }
@@ -263,7 +319,8 @@ export default function NewSettingsPanel({
       'cart': 'cart',
       'profile': 'profile',
       'checkout': 'checkout',
-      'categories': 'categories'
+      'categories': 'categories',
+      'menu': 'menu'
     }
     return icons[tab]
   }
@@ -299,11 +356,14 @@ export default function NewSettingsPanel({
             messageText={inlineMessageText || ''}
             buttons={inlineButtons || []}
             selectedItem={selectedInlineItem || null}
+            buttonsPerRow={buttonsPerRow || 2}
             onMessageTextChange={onInlineMessageTextChange || (() => {})}
             onButtonAdd={onInlineButtonAdd || (() => {})}
             onButtonUpdate={onInlineButtonUpdate || (() => {})}
             onButtonDelete={onInlineButtonDelete || (() => {})}
             onButtonReorder={onInlineButtonReorder || (() => {})}
+            onButtonsPerRowChange={onButtonsPerRowChange}
+            onSave={onInlineSave}
           />
         )
       
@@ -402,7 +462,40 @@ export default function NewSettingsPanel({
           onEnableFiltersChange={onCategoriesEnableFiltersChange}
           onSortByChange={onCategoriesSortByChange}
         />
-      
+
+      case 'menu':
+        return <MenuSettingsComponent 
+          enabled={menuEnabled ?? false}
+          type={menuType || 'floating-wave'}
+          items={menuItems || []}
+          primaryColor={menuPrimaryColor || '#007bff'}
+          backgroundColor={menuBackgroundColor || '#ffffff'}
+          waveColor={menuWaveColor}
+          glowColor={menuGlowColor}
+          shadowColor={menuShadowColor}
+          animation={menuAnimation ?? false}
+          onEnabledChange={onMenuEnabledChange}
+          onTypeChange={onMenuTypeChange}
+          onItemsChange={onMenuItemsChange}
+          onPrimaryColorChange={onMenuPrimaryColorChange}
+          onBackgroundColorChange={onMenuBackgroundColorChange}
+          onWaveColorChange={onMenuWaveColorChange}
+          onGlowColorChange={onMenuGlowColorChange}
+          onShadowColorChange={onMenuShadowColorChange}
+          onAnimationChange={onMenuAnimationChange}
+        />
+
+      case 'page-settings':
+        return <PageSettings 
+          backgroundEnabled={false} // TODO: подключить к глобальному состоянию
+          backgroundType="solid"
+          backgroundColor="#ffffff"
+          gradientColors={['#6366f1', '#8b5cf6']}
+          gradientDirection="diagonal"
+          backgroundOpacity={100}
+          // TODO: добавить колбэки для изменения настроек
+        />
+
       default:
         return <StructureSettings
           blocks={blocks}

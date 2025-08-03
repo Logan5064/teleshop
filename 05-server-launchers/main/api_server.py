@@ -34,7 +34,10 @@ from routes import (
     product_router,
     category_router,
     order_router,
-    file_upload_router
+    file_upload_router,
+    cart_router,
+    favorites_router,
+    migration_router
 )
 
 # Импорт основного secure_api роутера с остальными endpoints
@@ -93,13 +96,15 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# Настройка CORS для локальной разработки
+# Настройка CORS для локальной разработки и продакшена
 origins = [
     "http://localhost:3000",
     "http://localhost:3001", 
     "http://localhost:8000",
     "https://localhost:3000",
-    "https://localhost:3001"
+    "https://localhost:3001",
+    "https://agorum.ru",
+    "http://agorum.ru"
 ]
 
 # CORS middleware
@@ -123,6 +128,9 @@ app.include_router(product_router)
 app.include_router(category_router)
 app.include_router(order_router)
 app.include_router(file_upload_router)
+app.include_router(cart_router)
+app.include_router(favorites_router)
+app.include_router(migration_router)
 app.include_router(secure_api_router)
 
 @app.get("/")

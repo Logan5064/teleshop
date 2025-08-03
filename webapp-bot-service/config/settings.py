@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     # Database - используем ту же БД что и основной сервис
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL", 
-        "postgresql+asyncpg://cloud_user:u61e&ke&!Ty1@ladixoofilad.beget.app:5432/default_db"
+        "postgresql+asyncpg://cloud_user:u61e%26ke%26!Ty1@ladixoofilad.beget.app:5432/default_db"
     )
     
     # Redis Cache

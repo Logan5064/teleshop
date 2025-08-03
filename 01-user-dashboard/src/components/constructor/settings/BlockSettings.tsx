@@ -46,7 +46,8 @@ export default function BlockSettings({
       'carousel-3d-slider': '3D карусель',
       'vertical-slider': 'Вертикальный слайдер',
       'stack-slider': 'Стековый слайдер',
-      'fade-slider': 'Плавный слайдер'
+      'fade-slider': 'Плавный слайдер',
+      'basic-contacts': 'Контакты'
     }
     return names[type] || type
   }

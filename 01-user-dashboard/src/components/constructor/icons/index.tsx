@@ -43,13 +43,14 @@ import {
   ArrowsRightLeftIcon,      // Горизонтальные стрелки
   ListBulletIcon,           // Список с точками
   PhotoIcon,                // Фото
-  ArrowsUpDownIcon          // Вертикальные стрелки
+  ArrowsUpDownIcon,         // Вертикальные стрелки
+  PhoneIcon                 // Телефон для контактов
 } from '@heroicons/react/24/outline'
 
 // Типы иконок
 export type IconName = 
   // Категории
-  | 'discounts' | 'menus' | 'categories' | 'sliders'
+  | 'discounts' | 'menus' | 'categories' | 'sliders' | 'contacts'
   // Блоки скидок
   | 'spring-sale' | 'sale-timer' | 'promo-code' | 'elegant-offer' | 'flash-sale' | 'retro-coupon'
   // Блоки меню  
@@ -58,10 +59,12 @@ export type IconName =
   | 'video-card-categories' | 'card-style-categories' | 'carousel-categories' | 'list-style-categories' | 'image-categories'
   // Блоки слайдеров
   | 'carousel-3d-slider' | 'vertical-slider' | 'stack-slider' | 'fade-slider'
+  // Блоки контактов
+  | 'basic-contacts'
   // UI элементы
   | 'blocks-panel' | 'user' | 'no-blocks' | 'warning' | 'settings'
   // ActionPanel иконки
-  | 'actions' | 'product-card' | 'cart' | 'profile' | 'checkout'
+  | 'actions' | 'product-card' | 'cart' | 'profile' | 'checkout' | 'menu'
 
 // Маппинг иконок (ТОЧНО как в Sidebar)
 const ICON_MAP: Record<IconName, React.ComponentType<any>> = {
@@ -70,6 +73,7 @@ const ICON_MAP: Record<IconName, React.ComponentType<any>> = {
   'menus': Bars3Icon,                 // Меню (как в мобильном меню)
   'categories': TagIcon,              // Категории (ТОЧНО как в Sidebar!)
   'sliders': RectangleStackIcon,      // Слайдеры (стопка элементов)
+  'contacts': PhoneIcon,              // Контакты (телефон)
   
   // === БЛОКИ СКИДОК (УНИКАЛЬНЫЕ иконки) ===
   'spring-sale': SparklesIcon,          // ✨ Блестки для весенней акции
@@ -100,6 +104,9 @@ const ICON_MAP: Record<IconName, React.ComponentType<any>> = {
   'stack-slider': RectangleStackIcon,              // 📦 Стек прямоугольников
   'fade-slider': AdjustmentsHorizontalIcon,        // 🎚️ Регуляторы для fade
   
+  // === БЛОКИ КОНТАКТОВ (УНИКАЛЬНЫЕ иконки) ===
+  'basic-contacts': PhoneIcon,                     // 📞 Телефон для контактов
+  
   // === UI ЭЛЕМЕНТЫ (как в дашборде) ===
   'blocks-panel': WrenchScrewdriverIcon, // Конструктор (ТОЧНО как в Sidebar!)
   'user': UserIcon,                      // Пользователь
@@ -112,7 +119,8 @@ const ICON_MAP: Record<IconName, React.ComponentType<any>> = {
   'product-card': DocumentTextIcon,      // Карточка товара
   'cart': ShoppingCartIcon,              // Корзина
   'profile': UserIcon,                   // Профиль
-  'checkout': CreditCardIcon             // Оформление заказа
+  'checkout': CreditCardIcon,            // Оформление заказа
+  'menu': Bars3Icon                      // Меню навигации
 }
 
 // Цветовые схемы для категорий
@@ -120,7 +128,8 @@ const CATEGORY_COLORS: Record<string, string> = {
   'discounts': 'text-red-500',
   'menus': 'text-blue-500', 
   'categories': 'text-green-500',
-  'sliders': 'text-purple-500'
+  'sliders': 'text-purple-500',
+  'contacts': 'text-indigo-500'
 }
 
 // Основной компонент иконки

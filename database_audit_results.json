@@ -1,0 +1,890 @@
+{
+  "timestamp": "2025-07-31T06:10:39.991328",
+  "tables": {
+    "activity_logs": {
+      "structure": [
+        {
+          "column_name": "id",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": "nextval('activity_logs_id_seq'::regclass)",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "user_id",
+          "data_type": "integer",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "shop_id",
+          "data_type": "integer",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "action",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 255
+        },
+        {
+          "column_name": "entity_type",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "entity_id",
+          "data_type": "integer",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "description",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "ip_address",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 50
+        },
+        {
+          "column_name": "user_agent",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "data",
+          "data_type": "json",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": "now()",
+          "character_maximum_length": null
+        }
+      ],
+      "record_count": 0,
+      "sample_data": [],
+      "columns": [
+        "id",
+        "user_id",
+        "shop_id",
+        "action",
+        "entity_type",
+        "entity_id",
+        "description",
+        "ip_address",
+        "user_agent",
+        "data",
+        "created_at"
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "nullable_columns": [
+        "user_id",
+        "shop_id",
+        "entity_type",
+        "entity_id",
+        "description",
+        "ip_address",
+        "user_agent",
+        "data",
+        "created_at"
+      ]
+    },
+    "admin_sessions": {
+      "structure": [
+        {
+          "column_name": "id",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": "nextval('admin_sessions_id_seq'::regclass)",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "admin_token",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "ip_address",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "user_agent",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": "now()",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "last_activity",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": "now()",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "expires_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "is_active",
+          "data_type": "boolean",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "login_method",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "session_info",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        }
+      ],
+      "record_count": 1,
+      "sample_data": [
+        {
+          "id": 6,
+          "admin_token": "admin_1753301711_WAEL4b7NsqyCnivlRWpv3RT2TwblxzIv",
+          "ip_address": "172.18.0.1",
+          "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+          "created_at": "2025-07-23T20:15:09.604269+00:00",
+          "last_activity": "2025-07-23T20:48:19.755526+00:00",
+          "expires_at": "2025-07-24T08:15:11.995226+00:00",
+          "is_active": true,
+          "login_method": "database_auth",
+          "session_info": "{\"login_time\": \"2025-07-23T20:15:08.937038+00:00\", \"login_method\": \"database_auth\", \"admin_id\": 1, \"admin_login\": \"Logan5064\", \"is_super_admin\": true}"
+        }
+      ],
+      "columns": [
+        "id",
+        "admin_token",
+        "ip_address",
+        "user_agent",
+        "created_at",
+        "last_activity",
+        "expires_at",
+        "is_active",
+        "login_method",
+        "session_info"
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "nullable_columns": [
+        "ip_address",
+        "user_agent",
+        "created_at",
+        "last_activity",
+        "is_active",
+        "login_method",
+        "session_info"
+      ]
+    },
+    "admins": {
+      "structure": [
+        {
+          "column_name": "id",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": "nextval('admins_id_seq'::regclass)",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "login",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 50
+        },
+        {
+          "column_name": "password_hash",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 128
+        },
+        {
+          "column_name": "first_name",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "last_name",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "email",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 255
+        },
+        {
+          "column_name": "is_active",
+          "data_type": "boolean",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "is_super_admin",
+          "data_type": "boolean",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "permissions",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": "now()",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": "now()",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "last_login",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        }
+      ],
+      "record_count": 1,
+      "sample_data": [
+        {
+          "id": 1,
+          "login": "Logan5064",
+          "password_hash": "$2b$12$mk4A0fPkMIpBG2dR7kUExu56jgwQgG4W5Bx0kJCxRfRbonJW5qPAq",
+          "first_name": "Logan",
+          "last_name": null,
+          "email": null,
+          "is_active": true,
+          "is_super_admin": true,
+          "permissions": null,
+          "created_at": "2025-07-07T17:50:19.568924+00:00",
+          "updated_at": "2025-07-23T20:15:09.604269+00:00",
+          "last_login": "2025-07-23T20:15:11.611177+00:00"
+        }
+      ],
+      "columns": [
+        "id",
+        "login",
+        "password_hash",
+        "first_name",
+        "last_name",
+        "email",
+        "is_active",
+        "is_super_admin",
+        "permissions",
+        "created_at",
+        "updated_at",
+        "last_login"
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "nullable_columns": [
+        "first_name",
+        "last_name",
+        "email",
+        "permissions",
+        "created_at",
+        "updated_at",
+        "last_login"
+      ]
+    },
+    "analytics": {
+      "structure": [
+        {
+          "column_name": "id",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": "nextval('analytics_id_seq'::regclass)",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "shop_id",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "event_type",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "user_telegram_id",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 50
+        },
+        {
+          "column_name": "page",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 255
+        },
+        {
+          "column_name": "product_id",
+          "data_type": "integer",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "data",
+          "data_type": "json",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": "now()",
+          "character_maximum_length": null
+        }
+      ],
+      "record_count": 0,
+      "sample_data": [],
+      "columns": [
+        "id",
+        "shop_id",
+        "event_type",
+        "user_telegram_id",
+        "page",
+        "product_id",
+        "data",
+        "created_at"
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "nullable_columns": [
+        "user_telegram_id",
+        "page",
+        "product_id",
+        "data",
+        "created_at"
+      ]
+    },
+    "api_keys": {
+      "structure": [
+        {
+          "column_name": "id",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": "nextval('api_keys_id_seq'::regclass)",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "user_id",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "shop_id",
+          "data_type": "integer",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "name",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 255
+        },
+        {
+          "column_name": "key_hash",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 255
+        },
+        {
+          "column_name": "permissions",
+          "data_type": "json",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "last_used_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "expires_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "is_active",
+          "data_type": "boolean",
+          "is_nullable": "YES",
+          "column_default": "true",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": "now()",
+          "character_maximum_length": null
+        }
+      ],
+      "record_count": 0,
+      "sample_data": [],
+      "columns": [
+        "id",
+        "user_id",
+        "shop_id",
+        "name",
+        "key_hash",
+        "permissions",
+        "last_used_at",
+        "expires_at",
+        "is_active",
+        "created_at"
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "nullable_columns": [
+        "shop_id",
+        "permissions",
+        "last_used_at",
+        "expires_at",
+        "is_active",
+        "created_at"
+      ]
+    },
+    "auth_codes": {
+      "structure": [
+        {
+          "column_name": "id",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": "nextval('auth_codes_id_seq'::regclass)",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "code",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 6
+        },
+        {
+          "column_name": "telegram_id",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 50
+        },
+        {
+          "column_name": "user_id",
+          "data_type": "integer",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "telegram_username",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "telegram_first_name",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "telegram_last_name",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "expires_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "used_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "is_used",
+          "data_type": "boolean",
+          "is_nullable": "YES",
+          "column_default": "false",
+          "character_maximum_length": null
+        }
+      ],
+      "record_count": 0,
+      "sample_data": [],
+      "columns": [
+        "id",
+        "code",
+        "telegram_id",
+        "user_id",
+        "telegram_username",
+        "telegram_first_name",
+        "telegram_last_name",
+        "created_at",
+        "expires_at",
+        "used_at",
+        "is_used"
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "nullable_columns": [
+        "user_id",
+        "telegram_username",
+        "telegram_first_name",
+        "telegram_last_name",
+        "used_at",
+        "is_used"
+      ]
+    },
+    "blocks_library": {
+      "structure": [
+        {
+          "column_name": "id",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": "nextval('blocks_library_id_seq'::regclass)",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "name",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 255
+        },
+        {
+          "column_name": "type",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "category",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "description",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "preview_image",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 500
+        },
+        {
+          "column_name": "block_data",
+          "data_type": "json",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "default_props",
+          "data_type": "json",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "is_premium",
+          "data_type": "boolean",
+          "is_nullable": "YES",
+          "column_default": "false",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "usage_count",
+          "data_type": "integer",
+          "is_nullable": "YES",
+          "column_default": "0",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": "now()",
+          "character_maximum_length": null
+        }
+      ],
+      "record_count": 0,
+      "sample_data": [],
+      "columns": [
+        "id",
+        "name",
+        "type",
+        "category",
+        "description",
+        "preview_image",
+        "block_data",
+        "default_props",
+        "is_premium",
+        "usage_count",
+        "created_at"
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "nullable_columns": [
+        "description",
+        "preview_image",
+        "default_props",
+        "is_premium",
+        "usage_count",
+        "created_at"
+      ]
+    },
+    "bot_subscribers": {
+      "structure": [
+        {
+          "column_name": "id",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": "nextval('bot_subscribers_id_seq'::regclass)",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "shop_id",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "telegram_user_id",
+          "data_type": "character varying",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 50
+        },
+        {
+          "column_name": "username",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "first_name",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "last_name",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "language_code",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 10
+        },
+        {
+          "column_name": "is_active",
+          "data_type": "boolean",
+          "is_nullable": "YES",
+          "column_default": "true",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "is_blocked",
+          "data_type": "boolean",
+          "is_nullable": "YES",
+          "column_default": "false",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "last_interaction",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "interaction_count",
+          "data_type": "integer",
+          "is_nullable": "YES",
+          "column_default": "0",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "orders_count",
+          "data_type": "integer",
+          "is_nullable": "YES",
+          "column_default": "0",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "total_spent",
+          "data_type": "numeric",
+          "is_nullable": "YES",
+          "column_default": "0",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "source",
+          "data_type": "character varying",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100
+        },
+        {
+          "column_name": "metadata",
+          "data_type": "json",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "first_seen",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": "now()",
+          "character_maximum_length": null
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null
+        }
+      ],
+      "record_count": 7,
+      "sample_data": [
+        {
+          "id": 2,
+          "shop_id": 5,
+          "telegram_user_id": "6225094058",
+          "username": "evgen_niko_ru",
+          "first_name": "Евгений",
+          "last_name": "Никонов",
+          "language_code": "ru",
+          "is_active": true,
+          "is_blocked": false,
+          "last_interaction": "2025-07-07T05:00:13.288416+00:00",
+          "interaction_count": 0,
+          "orders_count": 0,
+          "total_spent": 

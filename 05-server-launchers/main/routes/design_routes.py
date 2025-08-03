@@ -124,7 +124,8 @@ async def create_demo_design(
             "secondary_color": design_data.secondary_color,
             "font_family": design_data.font_family,
             "blocks_data": design_data.blocks_data,
-            "is_active": design_data.is_active
+            "is_active": design_data.is_active,
+            "page_settings": design_data.page_settings  # Настройки страниц ✅
         }
         
         result = await db.execute(insert_query, {
@@ -206,7 +207,8 @@ async def create_design_secure(
             "secondary_color": design_data.secondary_color,
             "font_family": design_data.font_family,
             "blocks_data": design_data.blocks_data,
-            "is_active": design_data.is_active
+            "is_active": design_data.is_active,
+            "page_settings": design_data.page_settings  # Настройки страниц ✅
         }
         
         result = await db.execute(insert_query, {
@@ -288,7 +290,8 @@ async def update_design_secure(
             "secondary_color": design_data.secondary_color,
             "font_family": design_data.font_family,
             "blocks_data": design_data.blocks_data,
-            "is_active": design_data.is_active
+            "is_active": design_data.is_active,
+            "page_settings": design_data.page_settings  # Настройки страниц ✅
         }
         
         update_query = text("""
@@ -506,4 +509,251 @@ async def get_active_design(
             
     except Exception as e:
         logger.error(f"❌ Ошибка получения активного дизайна для пользователя {current_user.telegram_id}: {e}")
-        raise HTTPException(status_code=500, detail="Ошибка получения активного дизайна") 
+        raise HTTPException(status_code=500, detail="Ошибка получения активного дизайна")
+
+# ВРЕМЕННЫЙ ENDPOINT БЕЗ АВТОРИЗАЦИИ ДЛЯ ТЕСТИРОВАНИЯ
+@router.get("/test/designs/shop/{shop_id}")
+async def get_shop_designs_test(
+    shop_id: int,
+    db: AsyncSession = Depends(get_db)
+):
+    """🧪 ТЕСТ: Получить дизайны для магазина без авторизации"""
+    try:
+        result = await db.execute(
+            text("""
+                SELECT d.id, d.shop_id, d.user_id, d.name, d.description, d.design_data, d.created_at, d.updated_at
+                FROM designs d
+                WHERE d.shop_id = :shop_id
+                ORDER BY d.updated_at DESC
+            """),
+            {"shop_id": shop_id}
+        )
+        
+        designs = result.fetchall()
+        design_responses = []
+        
+        for design in designs:
+            if isinstance(design.design_data, str):
+                design_data = json.loads(design.design_data)
+            else:
+                design_data = design.design_data
+            
+            design_responses.append({
+                "id": design.id,
+                "shop_id": design.shop_id,
+                "user_id": design.user_id,
+                "name": design.name,
+                "description": design.description or "",
+                "theme_name": design_data.get("theme_name", "custom"),
+                "primary_color": design_data.get("primary_color", "#ff6b35"),
+                "secondary_color": design_data.get("secondary_color", "#2d2d2d"),
+                "font_family": design_data.get("font_family", "system-ui"),
+                "blocks_data": design_data.get("blocks_data", []),
+                "is_active": design_data.get("is_active", True),
+                "created_at": design.created_at,
+                "updated_at": design.updated_at
+            })
+        
+        return {"designs": design_responses, "count": len(design_responses)}
+        
+    except Exception as e:
+        logger.error(f"❌ Ошибка получения дизайнов для магазина {shop_id}: {e}")
+        return {"error": str(e), "designs": [], "count": 0}
+
+@router.get("/secure/constructor/designs/shop/{shop_id}", response_model=List[DesignResponse])
+async def get_shop_designs(
+    shop_id: int,
+    current_user: User = Depends(get_current_user_by_session),
+    db: AsyncSession = Depends(get_db)
+):
+    """🔒 БЕЗОПАСНО: Получить дизайны для конкретного магазина пользователя"""
+    try:
+        # Проверяем, что магазин принадлежит пользователю
+        result = await db.execute(
+            select(Shop).where(
+                and_(Shop.id == shop_id, Shop.user_id == current_user.id)
+            )
+        )
+        shop = result.scalar_one_or_none()
+        
+        if not shop:
+            logger.warning(f"⚠️ Пользователь {current_user.telegram_id} пытался получить дизайны чужого магазина {shop_id}")
+            raise HTTPException(status_code=403, detail="У вас нет доступа к этому магазину")
+        
+        # Получаем дизайны для магазина
+        result = await db.execute(
+            text("""
+                SELECT d.id, d.shop_id, d.user_id, d.name, d.description, d.design_data, d.created_at, d.updated_at
+                FROM designs d
+                WHERE d.shop_id = :shop_id AND d.user_id = :user_id AND d.is_template = false
+                ORDER BY d.updated_at DESC
+            """),
+            {"shop_id": shop_id, "user_id": current_user.id}
+        )
+        
+        designs = result.fetchall()
+        design_responses = []
+        
+        for design in designs:
+            # Безопасный парсинг JSON данных
+            if isinstance(design.design_data, str):
+                design_data = json.loads(design.design_data)
+            else:
+                design_data = design.design_data  # Уже dict
+            
+            design_responses.append(DesignResponse(
+                id=design.id,
+                shop_id=design.shop_id,
+                user_id=design.user_id,
+                name=design.name,
+                description=design.description,
+                theme_name=design_data.get("theme_name", "custom"),
+                primary_color=design_data.get("primary_color", "#ff6b35"),
+                secondary_color=design_data.get("secondary_color", "#2d2d2d"),
+                font_family=design_data.get("font_family", "system-ui"),
+                blocks_data=design_data.get("blocks_data", []),
+                is_active=design_data.get("is_active", True),
+                page_settings=design_data.get("page_settings"),  # Настройки страниц ✅
+                created_at=design.created_at,
+                updated_at=design.updated_at
+            ))
+        
+        logger.info(f"🔒 Пользователь {current_user.telegram_id} получил {len(design_responses)} дизайнов для магазина {shop_id}")
+        return design_responses
+        
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        user_info = f"ID:{current_user.id}|TG:{current_user.telegram_id}"
+        logger.error(f"❌ Ошибка получения дизайнов магазина {shop_id} для пользователя {user_info}: {e}")
+        raise HTTPException(status_code=500, detail="Ошибка получения дизайнов магазина")
+
+@router.delete("/secure/constructor/designs/{design_id}")
+async def delete_design_secure(
+    design_id: int,
+    current_user: User = Depends(get_current_user_by_session),
+    db: AsyncSession = Depends(get_db)
+):
+    """🔒 БЕЗОПАСНО: Удалить дизайн ТОЛЬКО если он принадлежит пользователю"""
+    try:
+        # Проверяем, что дизайн принадлежит пользователю
+        result = await db.execute(
+            text("""
+                SELECT d.id, d.shop_id, d.name
+                FROM designs d
+                WHERE d.id = :design_id AND d.user_id = :user_id
+            """),
+            {"design_id": design_id, "user_id": current_user.id}
+        )
+        design = result.fetchone()
+        
+        if not design:
+            logger.warning(f"⚠️ Пользователь {current_user.telegram_id} пытался удалить чужой дизайн {design_id}")
+            raise HTTPException(status_code=404, detail="Дизайн не найден или у вас нет к нему доступа")
+        
+        # Удаляем дизайн
+        await db.execute(
+            text("DELETE FROM designs WHERE id = :design_id AND user_id = :user_id"),
+            {"design_id": design_id, "user_id": current_user.id}
+        )
+        
+        await db.commit()
+        
+        logger.info(f"🔒 Пользователь {current_user.telegram_id} удалил дизайн {design_id} '{design.name}' для магазина {design.shop_id}")
+        
+        return {"success": True, "message": f"Дизайн '{design.name}' успешно удален"}
+        
+    except HTTPException as e:
+        await db.rollback()
+        raise e
+    except Exception as e:
+        await db.rollback()
+        user_info = f"ID:{current_user.id}|TG:{current_user.telegram_id}"
+        logger.error(f"❌ Ошибка удаления дизайна {design_id} для пользователя {user_info}: {e}")
+        raise HTTPException(status_code=500, detail="Ошибка удаления дизайна")
+
+@router.post("/secure/constructor/designs/{design_id}/duplicate", response_model=DesignResponse)
+async def duplicate_design_secure(
+    design_id: int,
+    current_user: User = Depends(get_current_user_by_session),
+    db: AsyncSession = Depends(get_db)
+):
+    """🔒 БЕЗОПАСНО: Дублировать дизайн ТОЛЬКО если он принадлежит пользователю"""
+    try:
+        # Получаем оригинальный дизайн
+        result = await db.execute(
+            text("""
+                SELECT d.id, d.shop_id, d.user_id, d.name, d.description, d.design_data
+                FROM designs d
+                WHERE d.id = :design_id AND d.user_id = :user_id
+            """),
+            {"design_id": design_id, "user_id": current_user.id}
+        )
+        original_design = result.fetchone()
+        
+        if not original_design:
+            logger.warning(f"⚠️ Пользователь {current_user.telegram_id} пытался дублировать чужой дизайн {design_id}")
+            raise HTTPException(status_code=404, detail="Дизайн не найден или у вас нет к нему доступа")
+        
+        # Создаем копию дизайна
+        new_name = f"{original_design.name} (копия)"
+        new_description = f"Копия дизайна '{original_design.name}'"
+        
+        insert_query = text("""
+            INSERT INTO designs (
+                user_id, shop_id, name, description, design_data, 
+                is_template, is_public, created_at, updated_at
+            ) VALUES (
+                :user_id, :shop_id, :name, :description, :design_data,
+                false, false, :created_at, :updated_at
+            ) RETURNING id, created_at, updated_at
+        """)
+        
+        result = await db.execute(insert_query, {
+            "user_id": current_user.id,
+            "shop_id": original_design.shop_id,
+            "name": new_name,
+            "description": new_description,
+            "design_data": original_design.design_data,
+            "created_at": datetime.now(timezone.utc),
+            "updated_at": datetime.now(timezone.utc)
+        })
+        
+        new_design = result.fetchone()
+        if not new_design:
+            raise HTTPException(status_code=500, detail="Ошибка создания копии дизайна")
+        
+        await db.commit()
+        
+        # Парсим данные дизайна для ответа
+        if isinstance(original_design.design_data, str):
+            design_data = json.loads(original_design.design_data)
+        else:
+            design_data = original_design.design_data
+        
+        logger.info(f"🔒 Пользователь {current_user.telegram_id} создал копию дизайна {design_id} -> {new_design[0]}")
+        
+        return DesignResponse(
+            id=new_design[0],
+            shop_id=original_design.shop_id,
+            user_id=current_user.id,
+            name=new_name,
+            description=new_description,
+            theme_name=design_data.get("theme_name", "custom"),
+            primary_color=design_data.get("primary_color", "#ff6b35"),
+            secondary_color=design_data.get("secondary_color", "#2d2d2d"),
+            font_family=design_data.get("font_family", "system-ui"),
+            blocks_data=design_data.get("blocks_data", []),
+            is_active=design_data.get("is_active", True),
+            created_at=new_design[1],
+            updated_at=new_design[2]
+        )
+        
+    except HTTPException as e:
+        await db.rollback()
+        raise e
+    except Exception as e:
+        await db.rollback()
+        user_info = f"ID:{current_user.id}|TG:{current_user.telegram_id}"
+        logger.error(f"❌ Ошибка дублирования дизайна {design_id} для пользователя {user_info}: {e}")
+        raise HTTPException(status_code=500, detail="Ошибка дублирования дизайна") 

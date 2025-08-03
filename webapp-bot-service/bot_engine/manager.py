@@ -105,6 +105,10 @@ class BotManager:
         """Возвращает количество активных ботов"""
         return len(self.active_bots)
     
+    def get_bot(self, shop_id: int) -> Optional['TelegramBotInstance']:
+        """Получает экземпляр бота по shop_id"""
+        return self.active_bots.get(shop_id)
+
     async def get_bot_info(self, shop_id: int) -> Optional[dict]:
         """Получает информацию о боте"""
         if shop_id not in self.active_bots:

@@ -7,22 +7,28 @@ interface InlineSettingsProps {
   messageText: string
   buttons: InlineButton[]
   selectedItem: string | null
+  buttonsPerRow?: number
   onMessageTextChange: (text: string) => void
   onButtonAdd: () => void
   onButtonUpdate: (buttonId: string, updates: Partial<InlineButton>) => void
   onButtonDelete: (buttonId: string) => void
   onButtonReorder: (fromIndex: number, toIndex: number) => void
+  onButtonsPerRowChange?: (buttonsPerRow: number) => void
+  onSave?: () => void
 }
 
 export default function InlineSettings({
   messageText,
   buttons,
   selectedItem,
+  buttonsPerRow = 2,
   onMessageTextChange,
   onButtonAdd,
   onButtonUpdate,
   onButtonDelete,
-  onButtonReorder
+  onButtonReorder,
+  onButtonsPerRowChange,
+  onSave
 }: InlineSettingsProps) {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
 
@@ -83,6 +89,35 @@ export default function InlineSettings({
             />
             <div className="text-xs text-gray-500">
               💡 Используйте \n для переноса строки
+            </div>
+          </div>
+        </div>
+
+        {/* НАСТРОЙКИ МАКЕТА */}
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-center justify-between mb-4">
+            <h4 className="font-semibold text-gray-900 flex items-center gap-2">
+              <span className="w-2 h-2 bg-purple-500 rounded-full"></span>
+              Макет кнопок
+            </h4>
+          </div>
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <label className="text-sm font-medium text-gray-700 min-w-0 flex-shrink-0">
+                Кнопок в ряду:
+              </label>
+              <select
+                value={buttonsPerRow}
+                onChange={(e) => onButtonsPerRowChange?.(parseInt(e.target.value))}
+                className="px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm bg-white"
+              >
+                <option value={1}>1 кнопка в ряд</option>
+                <option value={2}>2 кнопки в ряд</option>
+                <option value={3}>3 кнопки в ряд</option>
+              </select>
+            </div>
+            <div className="text-xs text-gray-500">
+              💡 Выберите количество кнопок в одном ряду
             </div>
           </div>
         </div>
@@ -212,6 +247,21 @@ export default function InlineSettings({
             )}
           </div>
         </div>
+
+        {/* КНОПКА СОХРАНЕНИЯ */}
+        {onSave && (
+          <div className="p-6 border-t border-gray-100 bg-white">
+            <button
+              onClick={onSave}
+              className="w-full px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              Сохранить настройки бота
+            </button>
+          </div>
+        )}
 
         {/* ПОДСКАЗКИ */}
         <div className="p-6 border-t border-gray-100 bg-gray-50/50">

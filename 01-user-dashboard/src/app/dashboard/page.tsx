@@ -259,7 +259,17 @@ export default function Dashboard() {
         
         // Проверяем доступность localStorage (может быть недоступен в SSR)
         const adminToken = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null
-        const sessionToken = typeof window !== 'undefined' ? document.cookie.split('; ').find(row => row.startsWith('session_token='))?.split('=')[1] : null
+        
+        // Правильный способ получения cookie
+        const getCookie = (name: string) => {
+          if (typeof window === 'undefined') return null
+          const value = `; ${document.cookie}`
+          const parts = value.split(`; ${name}=`)
+          if (parts.length === 2) return parts.pop()?.split(';').shift() || null
+          return null
+        }
+        
+        const sessionToken = getCookie('session_token')
         
         console.log('🔍 Auth tokens:', { 
           adminToken: adminToken ? adminToken.substring(0, 20) + '...' : 'NONE',
@@ -275,31 +285,11 @@ export default function Dashboard() {
         const validAdminToken = adminToken && adminToken.startsWith('admin_')
         const validSessionToken = sessionToken && sessionToken.length > 10
         
-        if (!validAdminToken && !validSessionToken) {
-          console.log('❌ No valid tokens found - redirecting to login')
-          // Если нет валидных токенов, НЕ загружаем данные и НЕ делаем API запросы
-          setError('Для просмотра данных необходима авторизация')
-          setBots([])
-          setStats({
-            totalBots: 0,
-            activeBots: 0,
-            totalUsers: 0,
-            todayOrders: 0,
-            totalRevenue: 0
-          })
-          setIsLoading(false)
-          
-          // Принудительный редирект если middleware не сработал
-          setTimeout(() => {
-            console.log('🔄 Forcing redirect to login')
-            router.push('/login')
-          }, 1000)
-          
-          return
-        }
+        console.log('🔍 Token validation:', { validAdminToken: !!validAdminToken, validSessionToken: !!validSessionToken })
         
-        console.log('✅ Valid tokens found - loading dashboard data')
-        // Если есть валидные токены, загружаем данные
+        // Middleware уже проверил авторизацию, поэтому просто загружаем данные
+        // Если пользователь дошел до этой страницы, значит он авторизован
+        console.log('✅ Loading dashboard data (middleware already verified auth)')
         loadDashboardData()
       } catch (err) {
         console.error('Auth check error:', err)

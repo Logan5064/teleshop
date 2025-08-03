@@ -117,6 +117,31 @@ async def stop_bot(
         logger.error(f"❌ Ошибка остановки бота {bot_id}: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.put("/{bot_id}")
+async def update_bot(
+    bot_id: int,
+    request: Request,
+    current_user: Dict[str, Any] = Depends(get_current_user_dependency),
+    db: AsyncSession = Depends(get_async_session)
+):
+    """Обновить настройки бота (совместимость с /secure/bots/{id})"""
+    try:
+        user_id = current_user.get("user_id")
+        update_data = await request.json()
+        
+        logger.info(f"🔧 Пользователь {user_id} обновляет настройки бота {bot_id}")
+        logger.info(f"📝 Данные обновления: {update_data}")
+        
+        bot_service = BotService(db)
+        result = await bot_service.update_bot_settings(bot_id, update_data, user_id)
+        
+        logger.info(f"✅ Настройки бота {bot_id} успешно обновлены")
+        return result
+        
+    except Exception as e:
+        logger.error(f"❌ Ошибка обновления бота {bot_id}: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # === СТАРЫЕ РОУТЫ (ОРИГИНАЛЬНЫЕ) ===
 
 @router.get("/{shop_id}/status", response_model=BotStatusResponse)

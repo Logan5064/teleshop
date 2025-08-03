@@ -31,14 +31,17 @@ export function middleware(request: NextRequest) {
   try {
     const { pathname } = request.nextUrl
     
+    // Явно пропускаем API маршруты
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.next()
+    }
+    
+    // Проверяем, является ли маршрут защищенным
+    const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route))
+    
     // Редирект с /constructor/page на /constructor
     if (pathname === '/constructor/page') {
       return NextResponse.redirect(new URL('/constructor', request.url))
-    }
-    
-    // Пропускаем API маршруты
-    if (pathname.startsWith('/api/')) {
-      return NextResponse.next()
     }
     
     // Проверяем наличие токенов
@@ -47,7 +50,6 @@ export function middleware(request: NextRequest) {
     
     const isAuthenticated = !!sessionToken
     const isAdminAuthenticated = !!adminToken
-    const isProtectedRoute = protectedRoutes.includes(pathname)
     const isPublicRoute = publicRoutes.includes(pathname)
     const isAdminRoute = pathname.startsWith('/admin')
     
@@ -88,6 +90,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    '/((?!api/|_next/static|_next/image|favicon.ico).*)',
   ]
 } 

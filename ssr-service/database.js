@@ -61,13 +61,16 @@ async function getShopDesign(shopId) {
     }
     
     const blocksData = designData?.blocks_data || []
+    const pageSettings = designData?.page_settings || {} // 📱 ДОБАВЛЯЕМ НАСТРОЙКИ СТРАНИЦ
     console.log(`✅ Дизайн найден: ${blocksData.length} блоков`)
+    console.log(`📱 Настройки страниц:`, pageSettings)
     
     return {
       id: design.id,
       shop_id: design.shop_id,
       active: design.is_bot_active,
       blocks_data: blocksData,
+      page_settings: pageSettings, // 📱 ВОЗВРАЩАЕМ НАСТРОЙКИ СТРАНИЦ
       theme_color: designData?.primary_color || '#ff6b35',
       background_color: designData?.secondary_color || '#ffffff',
       created_at: design.created_at,

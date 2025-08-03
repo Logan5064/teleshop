@@ -34,6 +34,9 @@ class BlockTypeEnum(str, Enum):
     STACK_SLIDER = "stack-slider"
     FADE_SLIDER = "fade-slider"
     
+    # 📞 КОНТАКТЫ (1 новый блок)
+    BASIC_CONTACTS = "basic-contacts"
+    
     # 🔄 СТАРЫЕ БЛОКИ (для совместимости)
     PERCENTAGE_BANNER = "percentage-banner"
     LIMITED_OFFER = "limited-offer"
@@ -56,6 +59,8 @@ class ShopDesignCreate(DesignBase):
     name: Optional[str] = Field(None, max_length=200)
     description: Optional[str] = Field(None, max_length=1000)
     is_template: bool = False
+    # Настройки страниц (корзина, профиль, категории, товар) ✅
+    page_settings: Optional[Dict[str, Any]] = None
 
     @validator('blocks_data')
     def validate_blocks_data(cls, v):
@@ -94,6 +99,8 @@ class ShopDesignUpdate(BaseModel):
     font_family: Optional[str] = Field(None, max_length=50)
     blocks_data: Optional[List[Dict[str, Any]]] = None
     is_active: Optional[bool] = None
+    # Настройки страниц ✅
+    page_settings: Optional[Dict[str, Any]] = None
 
     @validator('blocks_data')
     def validate_blocks_data(cls, v):
@@ -113,6 +120,7 @@ class ShopDesignResponse(DesignBase):
     name: Optional[str] = None  # Название дизайна ✅
     description: Optional[str] = None  # Описание ✅
     is_template: bool = False  # Шаблон или нет ✅
+    page_settings: Optional[Dict[str, Any]] = None  # Настройки страниц ✅
     created_at: datetime
     updated_at: datetime
     

@@ -28,7 +28,7 @@ export const BasicInfoPanel = ({ productForm, setProductForm }: BasicInfoPanelPr
       
       setLoadingCategories(true);
       try {
-        const response = await fetch(`${API_CONFIG.SECURE_URL}/categories/tree?shop_id=${selectedBot.id}`, {
+        const response = await fetch(`/api/categories/tree?shop_id=${selectedBot.id}`, {
           credentials: 'include',
         });
         

@@ -12,14 +12,15 @@ import {
   FLASH_SALE_CONFIG,
   RETRO_COUPON_CONFIG
 } from './discounts'
-import { 
-  FLOATING_MENU_CONFIG, 
-  WAVE_MENU_CONFIG,
-  SEGMENTED_MENU_CONFIG,
-  ANIMATED_MENU_CONFIG,
-  GLOW_MENU_CONFIG,
-  SHADOW_MENU_CONFIG
-} from './menus'
+// Импорты меню убраны - меню теперь в page_settings
+// import {
+//   FLOATING_MENU_CONFIG,
+//   WAVE_MENU_CONFIG,
+//   SEGMENTED_MENU_CONFIG,
+//   ANIMATED_MENU_CONFIG,
+//   GLOW_MENU_CONFIG,
+//   SHADOW_MENU_CONFIG
+// } from './menus'
 import { 
   VIDEO_CARD_CATEGORIES_CONFIG,
   CARD_STYLE_CATEGORIES_CONFIG,
@@ -33,6 +34,9 @@ import {
   STACK_SLIDER_CONFIG,
   FADE_SLIDER_CONFIG
 } from './sliders'
+import { 
+  CONTACTS_CONFIG
+} from './contacts'
 
 // Реестр всех блоков
 export const BLOCKS_REGISTRY: Record<string, BlockConfig> = {
@@ -44,13 +48,13 @@ export const BLOCKS_REGISTRY: Record<string, BlockConfig> = {
   [FLASH_SALE_CONFIG.id]: FLASH_SALE_CONFIG,
   [RETRO_COUPON_CONFIG.id]: RETRO_COUPON_CONFIG,
   
-  // 📱 КАТЕГОРИЯ MENUS - ВСЕ 6 блоков ✅  
-  [FLOATING_MENU_CONFIG.id]: FLOATING_MENU_CONFIG,
-  [WAVE_MENU_CONFIG.id]: WAVE_MENU_CONFIG,
-  [SEGMENTED_MENU_CONFIG.id]: SEGMENTED_MENU_CONFIG,
-  [ANIMATED_MENU_CONFIG.id]: ANIMATED_MENU_CONFIG,
-  [GLOW_MENU_CONFIG.id]: GLOW_MENU_CONFIG,
-  [SHADOW_MENU_CONFIG.id]: SHADOW_MENU_CONFIG,
+  // 📱 КАТЕГОРИЯ MENUS - УБРАНА (меню теперь в page_settings)
+  // [FLOATING_MENU_CONFIG.id]: FLOATING_MENU_CONFIG,
+  // [WAVE_MENU_CONFIG.id]: WAVE_MENU_CONFIG,
+  // [SEGMENTED_MENU_CONFIG.id]: SEGMENTED_MENU_CONFIG,
+  // [ANIMATED_MENU_CONFIG.id]: ANIMATED_MENU_CONFIG,
+  // [GLOW_MENU_CONFIG.id]: GLOW_MENU_CONFIG,
+  // [SHADOW_MENU_CONFIG.id]: SHADOW_MENU_CONFIG,
   
   // 🏷️ КАТЕГОРИЯ CATEGORIES - ВСЕ 5 блоков ✅
   [VIDEO_CARD_CATEGORIES_CONFIG.id]: VIDEO_CARD_CATEGORIES_CONFIG,
@@ -63,7 +67,10 @@ export const BLOCKS_REGISTRY: Record<string, BlockConfig> = {
   [CAROUSEL_3D_SLIDER_CONFIG.id]: CAROUSEL_3D_SLIDER_CONFIG,
   [VERTICAL_SLIDER_CONFIG.id]: VERTICAL_SLIDER_CONFIG,
   [STACK_SLIDER_CONFIG.id]: STACK_SLIDER_CONFIG,
-  [FADE_SLIDER_CONFIG.id]: FADE_SLIDER_CONFIG
+  [FADE_SLIDER_CONFIG.id]: FADE_SLIDER_CONFIG,
+  
+  // 📞 КАТЕГОРИЯ CONTACTS - 1 блок ✅
+  [CONTACTS_CONFIG.id]: CONTACTS_CONFIG
 }
 
 // Конфигурации категорий
@@ -95,6 +102,13 @@ export const CATEGORIES_CONFIG: Record<string, CategoryConfig> = {
     icon: 'sliders',
     description: 'Карусели и слайдеры для контента',
     gradient: 'from-purple-500 to-purple-600'
+  },
+  contacts: {
+    id: 'contacts',
+    name: 'Контакты',
+    icon: 'contacts',
+    description: 'Контактная информация и способы связи',
+    gradient: 'from-indigo-500 to-indigo-600'
   }
 }
 

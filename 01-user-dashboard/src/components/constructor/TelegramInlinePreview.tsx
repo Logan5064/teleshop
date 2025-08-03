@@ -6,6 +6,7 @@ import TelegramHeader from './TelegramHeader'
 export interface InlineButton {
   id: string
   text: string
+  action?: string
   url?: string
   callback_data?: string
 }
@@ -14,15 +15,20 @@ interface TelegramInlinePreviewProps {
   messageText: string
   buttons: InlineButton[]
   botName?: string // Добавляем название бота для шапки
+  buttonsPerRow?: number // Количество кнопок в ряд
 }
 
 export default function TelegramInlinePreview({
   messageText,
   buttons,
-  botName
+  botName,
+  buttonsPerRow = 2
 }: TelegramInlinePreviewProps) {
-  // Каждая кнопка на отдельной строке
-  const buttonRows: InlineButton[][] = buttons.map(button => [button])
+  // Группируем кнопки согласно настройке buttonsPerRow
+  const buttonRows: InlineButton[][] = []
+  for (let i = 0; i < buttons.length; i += buttonsPerRow) {
+    buttonRows.push(buttons.slice(i, i + buttonsPerRow))
+  }
 
   return (
     <div className="w-full h-full flex flex-col bg-gradient-to-b from-slate-100 to-slate-200">

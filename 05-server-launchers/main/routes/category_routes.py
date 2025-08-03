@@ -525,4 +525,62 @@ async def upload_category_image(
     
     logger.info(f"✅ Изображение привязано к категории ID:{category_id}")
     
-    return {"message": "Изображение успешно привязано к категории"} 
+    return {"message": "Изображение успешно привязано к категории"}
+
+
+# ===== ПУБЛИЧНЫЕ РОУТЫ (для SSR и WebApp) =====
+
+@router.get("/api/public/categories/{shop_id}", response_model=List[CategoryResponse])
+async def get_public_categories(
+    shop_id: int,
+    db: AsyncSession = Depends(get_db)
+):
+    """Получить публичный список категорий магазина (только активные)"""
+    
+    logger.info(f"🌐 PUBLIC: Запрос категорий для магазина {shop_id}")
+    
+    # Проверяем существование магазина
+    shop_query = select(Shop).where(Shop.id == shop_id)
+    result = await db.execute(shop_query)
+    shop = result.scalars().first()
+    
+    if not shop:
+        logger.error(f"❌ PUBLIC: Магазин {shop_id} не найден")
+        raise HTTPException(status_code=404, detail="Магазин не найден")
+    
+    # Получаем только активные категории
+    categories_query = select(ShopCategory).where(
+        and_(
+            ShopCategory.shop_id == shop_id,
+            ShopCategory.is_active == True
+        )
+    ).order_by(ShopCategory.position, ShopCategory.name)
+    
+    result = await db.execute(categories_query)
+    categories = result.scalars().all()
+    
+    logger.info(f"📂 PUBLIC: Найдено {len(categories)} активных категорий")
+    
+    # Преобразуем в формат ответа
+    response_categories = []
+    for category in categories:
+        response_categories.append(CategoryResponse(
+            id=category.id,
+            name=category.name,
+            description=category.description,
+            shop_id=category.shop_id,
+            parent_id=category.parent_id,
+            level=category.level,
+            image_url=category.image_url,
+            image_storage_id=category.image_storage_id,
+            is_active=category.is_active,
+            position=category.position,
+            products_count=category.products_count,
+            children_count=category.children_count,
+            created_at=category.created_at,
+            updated_at=category.updated_at,
+            can_have_children=category.can_have_children(),
+            full_path=[]
+        ))
+    
+    return response_categories 

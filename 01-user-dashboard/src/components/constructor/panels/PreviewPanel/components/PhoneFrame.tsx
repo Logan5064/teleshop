@@ -94,22 +94,46 @@ export default function PhoneFrame({
           <div className="absolute inset-0 bg-black/10 blur-xl transform translate-y-8 translate-x-4 rounded-[3rem]" />
           
           <div className="relative bg-slate-900 rounded-[3rem] p-3 shadow-2xl border border-slate-700">
-            <div className="relative bg-black rounded-[2.5rem] overflow-hidden" style={{ width: '338px', height: '731px' }}>
+            <div className="relative bg-black rounded-[2.5rem] overflow-hidden" style={{ width: '338px', height: '731px', position: 'relative', isolation: 'isolate' }}>
               <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-29 h-5 bg-slate-900 rounded-b-2xl z-10" />
               
+                            {/* 🎨 ФОН СТРАНИЦЫ - ОТДЕЛЬНЫЙ СЛОЙ */}
               <div 
+                className="absolute inset-0 rounded-[2.5rem]"
+                style={getPhoneBackgroundStyle()}
+              />
+
+              {/* 📱 КОНТЕНТ БЕЗ ФОНА - ИЗОЛИРОВАН ОТ PHONEFRAME */}
+              <div
                 className={`telegram-screen relative w-full h-full rounded-[2.5rem] overflow-hidden transition-all duration-300 ${
                   isDragOver ? 'ring-4 ring-blue-400 ring-opacity-50' : ''
                 } ${currentTheme === 'dark' ? 'tg-theme-dark' : ''} ${
                   globalBackground?.enabled ? 'has-global-background' : ''
                 }`}
+                style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  contain: 'layout style paint',
+                  isolation: 'isolate',
+                  backgroundColor: 'transparent' // ← БЛОКИ ПОЛУЧАЮТ ПРОЗРАЧНЫЙ ФОН!
+                }}
                 onDragOver={onDragOver}
                 onDragEnter={onDragEnter}
                 onDragLeave={onDragLeave}
                 onDrop={onDrop}
-                style={getPhoneBackgroundStyle()}
               >
-                {children}
+                {/* 🎯 МАСШТАБИРОВАНИЕ: Контент рассчитывается для 390px, отображается в 338px */}
+                <div
+                  style={{
+                    width: '390px',           // ← Логическая ширина (как в реальном Telegram)
+                    height: '843px',         // ← Пропорциональная высота (731 * 390/338)
+                    transform: 'scale(0.8667)', // ← Масштаб 338/390 = 0.8667
+                    transformOrigin: 'top left',
+                    position: 'relative'
+                  }}
+                >
+                  {children}
+                </div>
               </div>
               
               <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-28 h-1 bg-gray-300 rounded-full" />

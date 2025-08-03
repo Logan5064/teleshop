@@ -6,6 +6,7 @@
 import logging
 from typing import Dict, List, Optional, Any
 from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import HTTPException
 
 from services.core_api_client import core_api_client
 from models.bot import BotStatusResponse, BotStatsResponse, BotHealthResponse
@@ -239,4 +240,41 @@ class BotService:
             
         except Exception as e:
             logger.error(f"❌ Ошибка получения информации о webhook {shop_id}: {e}")
+            raise
+
+    async def update_bot_settings(self, bot_id: int, update_data: Dict[str, Any], user_id: int) -> Dict[str, Any]:
+        """Обновить настройки бота в базе данных"""
+        try:
+            from models.shop import Shop
+            from sqlalchemy import select, update
+            
+            logger.info(f"🔧 Обновление настроек бота {bot_id} для пользователя {user_id}")
+            
+            # Проверяем, что бот принадлежит пользователю
+            stmt = select(Shop).where(Shop.id == bot_id, Shop.user_id == user_id)
+            result = await self.db.execute(stmt)
+            shop = result.scalar_one_or_none()
+            
+            if not shop:
+                raise HTTPException(status_code=404, detail="Бот не найден или не принадлежит пользователю")
+            
+            # Обновляем настройки
+            update_stmt = update(Shop).where(Shop.id == bot_id).values(**update_data)
+            await self.db.execute(update_stmt)
+            await self.db.commit()
+            
+            logger.info(f"✅ Настройки бота {bot_id} успешно обновлены в БД")
+            
+            # Возвращаем обновленные данные
+            await self.db.refresh(shop)
+            return {
+                "id": shop.id,
+                "name": shop.name,
+                "bot_settings": shop.bot_settings,
+                "updated_at": shop.updated_at.isoformat() if shop.updated_at else None
+            }
+            
+        except Exception as e:
+            logger.error(f"❌ Ошибка обновления настроек бота {bot_id}: {e}")
+            await self.db.rollback()
             raise 

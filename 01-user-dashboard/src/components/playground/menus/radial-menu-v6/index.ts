@@ -1,0 +1,1 @@
+export { default as RadialMenuV6 } from './RadialMenuV6';

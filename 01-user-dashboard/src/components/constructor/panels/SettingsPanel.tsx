@@ -10,6 +10,7 @@ import { BannerCarouselBlockData } from '../blocks/flutter-widgets/banner-carous
 import { HeroBannerBlockData } from '../blocks/flutter-widgets/hero-banner/types'
 import HeroBannerSettings from '../settings/blocks/hero-banner/HeroBannerSettings'
 import SpringSaleSettings from '../settings/blocks/spring-sale/SpringSaleSettings'
+import ContactsSettings from '../settings/blocks/basic-contacts/ContactsSettings'
 import GlobalBackgroundSettingsComponent from '../settings/global/GlobalBackgroundSettings'
 import MenuSettings from '../settings/blocks/MenuSettings' // 🍔 Новый импорт для настроек меню
 // НОВАЯ СИСТЕМА UI ✅
@@ -23,6 +24,7 @@ const SETTINGS_COMPONENTS_MAP = {
   'banner-carousel': BannerCarouselSettings,
   'hero-banner': HeroBannerSettings,
   'spring-sale': SpringSaleSettings,
+  'basic-contacts': ContactsSettings,
   // Здесь будут добавляться новые блоки:
   // 'product-carousel': ProductCarouselSettings,
   // 'shopping-cart': ShoppingCartSettings,
@@ -117,6 +119,63 @@ export default function SettingsPanel({
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center shadow-md">
                   <ConstructorIcon name="spring-sale" className="text-white" size="sm" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900 text-sm">{getBlockTypeName(selectedBlock.type)}</h3>
+                  <p className="text-xs text-gray-600 font-medium">Настройки блока</p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => onDuplicateBlock(selectedBlock.id)}
+                  className="w-9 h-9 flex items-center justify-center text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all shadow-sm hover:shadow-md"
+                  title="Дублировать блок"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                </button>
+                <button
+                  onClick={() => onDeleteBlock(selectedBlock.id)}
+                  className="w-9 h-9 flex items-center justify-center text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all shadow-sm hover:shadow-md"
+                  title="Удалить блок"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          {/* ✨ КОМПОНЕНТ НАСТРОЕК В КАРТОЧКЕ */}
+          <div className="bg-white rounded-xl border border-gray-200/50 shadow-sm">
+            <SettingsComponent
+              data={data}
+              onUpdate={(updates: any) => {
+                onEditBlock(selectedBlock.id, { ...data, ...updates })
+              }}
+              onDelete={() => onDeleteBlock(selectedBlock.id)}
+            />
+          </div>
+        </div>
+      )
+    }
+
+    // 📞 CONTACTS блок
+    if (selectedBlock.type === 'basic-contacts') {
+      const SettingsComponent = SETTINGS_COMPONENTS_MAP['basic-contacts'] as React.ComponentType<any>
+      const data = selectedBlock.data as any
+      
+      return (
+        <div className="p-6 space-y-6">
+          {/* ✨ СОВРЕМЕННАЯ ИНФОРМАЦИЯ О БЛОКЕ */}
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200/50 p-5 shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
+                  <ConstructorIcon name="settings" className="text-white" size="sm" />
                 </div>
                 <div>
                   <h3 className="font-bold text-gray-900 text-sm">{getBlockTypeName(selectedBlock.type)}</h3>

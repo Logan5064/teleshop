@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
 import AdminFooter from '@/components/admin/AdminFooter';
+import { getApiUrl } from '@/lib/config';
 
 export default function AdminLayout({
   children,
@@ -19,7 +20,7 @@ export default function AdminLayout({
     // Проверка админской авторизации
     const checkAdminAuth = async () => {
       try {
-        const response = await fetch('http://localhost:8000/auth/admin-session', {
+        const response = await fetch(`${getApiUrl()}/auth/admin-session`, {
           credentials: 'include'
         });
         

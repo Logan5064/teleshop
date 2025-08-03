@@ -80,8 +80,9 @@ async def login_with_code(
             value=session_token,
             max_age=24 * 60 * 60,  # 24 часа
             httponly=True,
-            secure=False,  # True для HTTPS
+            secure=True,  # True для HTTPS
             samesite="lax"
+            # domain убран - пусть браузер сам определяет
         )
         
         logger.info(f"✅ LOGIN SUCCESS | Session created | Token: {session_token[:20]}... | Expires: 24h")
@@ -155,8 +156,9 @@ async def admin_login(
             value=admin_token,
             max_age=12 * 60 * 60,  # 12 часов
             httponly=True,
-            secure=False,  # True для HTTPS
+            secure=True,  # True для HTTPS
             samesite="lax"
+            # domain убран - пусть браузер сам определяет
         )
         
         logger.info(f"✅ ADMIN LOGIN SUCCESS | Login: {admin_data.login} | Token: {admin_token[:20]}... | Expires: 12h")

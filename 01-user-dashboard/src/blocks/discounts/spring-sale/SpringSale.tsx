@@ -19,7 +19,7 @@ import {
   FontWeights,
   getResponsiveSize
 } from '../../../lib/teleshop-design-system'
-import { useScreenSize } from '../../../components/telegram'
+import useConstructorScreenSize from '../../../hooks/useConstructorScreenSize'
 
 // SVG Солнце (как на скриншоте)
 const SunIcon: React.FC<{ size?: number }> = ({ size = 24 }) => (
@@ -47,7 +47,7 @@ export const SpringSale: React.FC<SpringSaleProps> = ({
   style = {},
   onTap
 }) => {
-  const screenSize = useScreenSize()
+  const screenSize = useConstructorScreenSize()
   
   const {
     title = 'Весенняя акция',

@@ -64,20 +64,28 @@ class TelegramBotInstance:
         self.application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, self._handle_message))
 
     async def _handle_start(self, update, context):
-        """Обработка команды /start"""
+        """Обработка команды /start - делегируем в BotHandlers"""
         try:
             user_id = update.effective_user.id
             username = update.effective_user.username or "Пользователь"
             
             logger.info(f"📱 Команда /start от пользователя {user_id} (@{username}) в магазине {self.shop_id}")
             
-            # Отправляем приветственное сообщение
-            welcome_text = f"🛍️ Добро пожаловать в наш магазин!\n\n"
-            welcome_text += f"Магазин ID: {self.shop_id}\n"
-            if self.use_test_api:
-                welcome_text += "🧪 Тестовый режим активен"
+            # Получаем BotHandlers из глобального состояния
+            from main import get_bot_handlers
+            bot_handlers = get_bot_handlers()
             
-            await self._send_message(update.effective_chat.id, welcome_text)
+            if bot_handlers:
+                # Используем полный обработчик из BotHandlers с поддержкой инлайн настроек
+                await bot_handlers.handle_start(update, context, self.shop_id)
+            else:
+                # Fallback на простое сообщение
+                welcome_text = f"🛍️ Добро пожаловать в наш магазин!\n\n"
+                welcome_text += f"Магазин ID: {self.shop_id}\n"
+                if self.use_test_api:
+                    welcome_text += "🧪 Тестовый режим активен"
+                
+                await self._send_message(update.effective_chat.id, welcome_text)
             
         except Exception as e:
             logger.error(f"❌ Ошибка обработки /start: {e}")
@@ -124,12 +132,39 @@ class TelegramBotInstance:
         except Exception as e:
             logger.error(f"❌ Ошибка отправки сообщения: {e}")
 
+    async def _setup_webhook(self):
+        """Установка webhook для бота"""
+        try:
+            import os
+            import aiohttp
+            
+            # URL для webhook (через наш домен)
+            webhook_url = f"https://agorum.ru/bot/webhook/{self.shop_id}"
+            
+            # Устанавливаем webhook через Telegram API
+            api_url = f"https://api.telegram.org/bot{self.bot_token}/setWebhook"
+            
+            async with aiohttp.ClientSession() as session:
+                async with session.post(api_url, json={"url": webhook_url}) as response:
+                    data = await response.json()
+                    
+                    if data.get("ok"):
+                        logger.info(f"✅ Webhook установлен для магазина {self.shop_id}: {webhook_url}")
+                        return True
+                    else:
+                        logger.error(f"❌ Ошибка установки webhook для магазина {self.shop_id}: {data.get('description')}")
+                        return False
+                        
+        except Exception as e:
+            logger.error(f"❌ Ошибка установки webhook для магазина {self.shop_id}: {e}")
+            return False
+
     async def start(self):
-        """Запуск бота"""
+        """Запуск бота с webhook"""
         try:
             if self.use_test_api:
                 # Для тестового бота просто помечаем как запущенный
-                # Обработка сообщений будет через webhook или прямые HTTP запросы
+                # Обработка сообщений будет через webhook
                 self.is_running = True
                 logger.info(f"🧪 Тестовый бот для магазина {self.shop_id} запущен")
                 return True
@@ -138,13 +173,15 @@ class TelegramBotInstance:
                 logger.error(f"❌ Приложение не инициализировано для магазина {self.shop_id}")
                 return False
                 
-            # Запускаем приложение для обычных ботов
+            # Запускаем приложение для webhook режима
             await self.application.initialize()
             await self.application.start()
-            await self.application.updater.start_polling()
+            
+            # Устанавливаем webhook вместо polling
+            await self._setup_webhook()
             
             self.is_running = True
-            logger.info(f"🚀 Бот для магазина {self.shop_id} запущен")
+            logger.info(f"🚀 Бот для магазина {self.shop_id} запущен с webhook")
             return True
             
         except Exception as e:
@@ -165,10 +202,40 @@ class TelegramBotInstance:
         except Exception as e:
             logger.error(f"❌ Ошибка остановки бота для магазина {self.shop_id}: {e}")
 
+    async def process_update(self, update_data: dict):
+        """Обработка webhook обновления от Telegram"""
+        try:
+            if not self.is_running:
+                logger.warning(f"⚠️ Получено обновление для неактивного бота {self.shop_id}")
+                return False
+                
+            if self.use_test_api:
+                # Для тестовых ботов обрабатываем напрямую
+                logger.info(f"🧪 Обработка тестового обновления для магазина {self.shop_id}")
+                # TODO: Добавить обработку тестовых обновлений
+                return True
+            else:
+                # Для обычных ботов используем application
+                from telegram import Update
+                
+                # Преобразуем dict в объект Update (используем bot из application)
+                update = Update.de_json(update_data, self.application.bot)
+                
+                # Обрабатываем через application
+                await self.application.process_update(update)
+                
+                logger.info(f"✅ Обновление обработано для магазина {self.shop_id}")
+                return True
+                
+        except Exception as e:
+            logger.error(f"❌ Ошибка обработки обновления для магазина {self.shop_id}: {e}")
+            return False
+
     def get_status(self):
         """Получение статуса бота"""
         return {
             "shop_id": self.shop_id,
             "is_running": self.is_running,
-            "test_mode": self.use_test_api
+            "test_mode": self.use_test_api,
+            "webhook_mode": True
         } 

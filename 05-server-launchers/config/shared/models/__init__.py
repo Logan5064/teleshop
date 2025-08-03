@@ -7,6 +7,7 @@ from .shop import Shop
 from .auth_models import AuthCode, UserSession, TelegramUserProfile, AdminSession
 from .product import Product
 from .category import ShopCategory
+from .cart import UserCart, UserFavorites
 
 __all__ = [
     "User",
@@ -16,5 +17,7 @@ __all__ = [
     "TelegramUserProfile",
     "AdminSession",
     "Product",
-    "ShopCategory"
+    "ShopCategory",
+    "UserCart",
+    "UserFavorites"
 ] 

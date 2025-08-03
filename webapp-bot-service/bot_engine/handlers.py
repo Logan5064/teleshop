@@ -24,7 +24,7 @@ class BotHandlers:
         logger.info("🎯 BotHandlers инициализированы")
     
     async def handle_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE, shop_id: int):
-        """Обработка команды /start"""
+        """Обработка команды /start с поддержкой настроек инлайн клавиатуры из конструктора"""
         try:
             user = update.effective_user
             
@@ -40,42 +40,87 @@ class BotHandlers:
                 language_code=user.language_code
             )
             
-            # Получаем информацию о магазине
+            # Получаем информацию о магазине И настройки инлайн клавиатуры
             shop_info = await self.bot_database.get_shop_info(shop_id)
+            logger.info(f"🏪 Загружена информация о магазине {shop_id}: {shop_info}")
             shop_name = shop_info.get('name', 'Магазин') if shop_info else 'Магазин'
             
-            # 🚀 НОВЫЙ ПОДХОД: Отправляем Web App кнопку вместо текста
-            from telegram import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
+            # 🎯 ПОЛУЧАЕМ НАСТРОЙКИ ИНЛАЙН КЛАВИАТУРЫ ИЗ КОНСТРУКТОРА
+            bot_settings = shop_info.get('bot_settings', {}) if shop_info else {}
+            logger.info(f"🤖 bot_settings для магазина {shop_id}: {bot_settings}")
+            inline_settings = bot_settings.get('inline_settings', {})
+            logger.info(f"📱 inline_settings для магазина {shop_id}: {inline_settings}")
             
-            # URL для Telegram Web App (прямо к SSR Service)
+            # Настройки по умолчанию, если не настроены в конструкторе
+            default_message = f"🎉 Добро пожаловать в {shop_name}!\n\nВыберите действие:"
+            default_buttons = [
+                {"text": f"🛍️ Открыть {shop_name}", "action": "webapp"},
+                {"text": "💬 Связаться с продавцом", "action": "contact"},
+                {"text": "❓ Помощь", "action": "info"}
+            ]
+            
+            # Используем настройки из конструктора или значения по умолчанию
+            welcome_message = inline_settings.get('message_text', default_message)
+            inline_buttons = inline_settings.get('buttons', default_buttons)
+            buttons_per_row = inline_settings.get('buttons_per_row', 2)  # Читаем настройку макета
+            
+            logger.info(f"📋 Загружены настройки инлайн клавиатуры для магазина {shop_id}: {len(inline_buttons)} кнопок, {buttons_per_row} в ряд")
+            
+            # 🚀 СОЗДАЕМ ИНЛАЙН КЛАВИАТУРУ НА ОСНОВЕ НАСТРОЕК ИЗ КОНСТРУКТОРА
+            from telegram import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
             import os
-            ssr_base_url = os.getenv("SSR_BASE_URL", "http://localhost:3001")
+            
+            ssr_base_url = os.getenv("SSR_BASE_URL", "https://agorum.ru")
             webapp_url = f"{ssr_base_url}/webapp/{shop_id}"
             
-            # Создаем клавиатуру с Web App кнопкой
-            keyboard = [
-                [InlineKeyboardButton(
-                    text=f"🛍️ Открыть {shop_name}", 
-                    web_app=WebAppInfo(url=webapp_url)
-                )],
-                [InlineKeyboardButton(text="💬 Связаться с продавцом", callback_data="contact")],
-                [InlineKeyboardButton(text="❓ Помощь", callback_data="help")]
-            ]
-            reply_markup = InlineKeyboardMarkup(keyboard)
+            keyboard = []
+            current_row = []
             
-            # Приветственное сообщение с Web App кнопкой
-            welcome_message = f"""
-🎉 Добро пожаловать в {shop_name}!
-
-Нажмите кнопку ниже, чтобы открыть наш магазин прямо в Telegram:
-            """.strip()
+            for button in inline_buttons:
+                button_text = button.get('text', 'Кнопка')
+                button_action = button.get('action', 'webapp')
+                
+                if button_action == 'webapp':
+                    # WebApp кнопка
+                    inline_button = InlineKeyboardButton(
+                        text=button_text, 
+                        web_app=WebAppInfo(url=webapp_url)
+                    )
+                elif button_action == 'url':
+                    # Внешняя ссылка
+                    button_url = button.get('url', 'https://telegram.org')
+                    inline_button = InlineKeyboardButton(
+                        text=button_text,
+                        url=button_url
+                    )
+                else:
+                    # Callback кнопка (contact, info, promotions, etc.)
+                    inline_button = InlineKeyboardButton(
+                        text=button_text,
+                        callback_data=button_action
+                    )
+                
+                current_row.append(inline_button)
+                
+                # Используем настройку buttons_per_row вместо фиксированного значения 2
+                if len(current_row) == buttons_per_row:
+                    keyboard.append(current_row)
+                    current_row = []
             
+            # Добавляем оставшиеся кнопки
+            if current_row:
+                keyboard.append(current_row)
+            
+            reply_markup = InlineKeyboardMarkup(keyboard) if keyboard else None
+            
+            # Отправляем сообщение с настроенной клавиатурой
             await update.message.reply_text(
                 welcome_message, 
-                reply_markup=reply_markup
+                reply_markup=reply_markup,
+                parse_mode='HTML'
             )
             
-            logger.info(f"📱 Отправлен Web App для магазина {shop_id} пользователю {user.id}")
+            logger.info(f"📱 Отправлено приветствие с инлайн клавиатурой для магазина {shop_id} пользователю {user.id}")
             
         except Exception as e:
             logger.error(f"❌ Ошибка обработки /start для магазина {shop_id}: {e}")

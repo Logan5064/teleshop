@@ -127,7 +127,7 @@ export interface Order {
 
 export const authApi = {
   getCurrentUser: async (): Promise<User> => {
-    const response = await fetch('/api/auth/me', {
+    const response = await fetch('/api/user/me', {
       credentials: 'include',
     });
     
@@ -168,7 +168,7 @@ export const authApi = {
 export const apiClient = {
   // Данные пользователя
   auth: {
-    me: () => fetch('/api/auth/me', { credentials: 'include' }).then(r => r.json()),
+    me: () => fetch('/api/user/me', { credentials: 'include' }).then(r => r.json()),
     logout: () => fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).then(r => r.json()),
     telegramProfile: () => fetch('/api/auth/telegram-profile', { credentials: 'include' }).then(r => r.json()),
   },

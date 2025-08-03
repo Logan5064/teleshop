@@ -4,7 +4,7 @@ import React from 'react'
 import { ConstructorIcon } from '../icons'
 
 // Типы вкладок для правой панели
-export type SettingsTabType = 'structure' | 'settings' | 'inline-settings' | 'product-card' | 'cart' | 'profile' | 'checkout' | 'categories'
+export type SettingsTabType = 'structure' | 'settings' | 'inline-settings' | 'product-card' | 'cart' | 'profile' | 'checkout' | 'categories' | 'menu'
 
 interface ActionPanelProps {
   activeTab: SettingsTabType
@@ -71,6 +71,13 @@ export default function ActionPanel({
       shortTitle: 'Категории',
       icon: 'categories',
       color: 'from-teal-500 to-teal-600'
+    },
+    {
+      id: 'menu' as SettingsTabType,
+      title: 'Меню навигации',
+      shortTitle: 'Меню',
+      icon: 'menu',
+      color: 'from-violet-500 to-violet-600'
     }
   ]
 

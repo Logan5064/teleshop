@@ -37,10 +37,12 @@ export interface Design {
   secondary_color: string
   font_family: string
   blocks_data: any[]
+  bottom_menu?: any
   is_active: boolean
   name: string
   description: string
   is_template: boolean
+  page_settings?: any  // Настройки страниц ✅
   created_at: string
   updated_at: string
 }
@@ -52,10 +54,12 @@ export interface CreateDesignRequest {
   secondary_color: string
   font_family: string
   blocks_data: any[]
+  bottom_menu?: any
   is_active: boolean
   name: string
   description: string
   is_template: boolean
+  page_settings?: any  // Настройки страниц ✅
 }
 
 export const constructorApi = {
@@ -65,20 +69,32 @@ export const constructorApi = {
     return response.data
   },
 
+  // Получить дизайны для конкретного магазина - NEW ✅
+  getShopDesigns: async (shopId: number): Promise<Design[]> => {
+    const response = await api.get<any>(`/api/test/designs/shop/${shopId}`)
+    return response.data.designs || []
+  },
+
   // Создать новый дизайн - через Next.js API proxy ✅  
   createDesign: async (designData: CreateDesignRequest): Promise<Design> => {
-    const response = await api.post<Design>('/api/constructor/designs', designData)
+    const response = await api.post<Design>('/api/secure/constructor/designs', designData)
     return response.data
   },
 
   // Обновить дизайн - через Next.js API proxy ✅
   updateDesign: async (id: number, designData: Partial<CreateDesignRequest>): Promise<Design> => {
-    const response = await api.put<Design>(`/api/constructor/designs/${id}`, designData)
+    const response = await api.put<Design>(`/api/secure/constructor/designs/${id}`, designData)
     return response.data
   },
 
   // Удалить дизайн - через Next.js API proxy ✅
   deleteDesign: async (id: number): Promise<void> => {
-    await api.delete(`/api/constructor/designs/${id}`)
+    await api.delete(`/api/secure/constructor/designs/${id}`)
+  },
+
+  // Дублировать дизайн - NEW ✅
+  duplicateDesign: async (id: number): Promise<Design> => {
+    const response = await api.post<Design>(`/api/secure/constructor/designs/${id}/duplicate`)
+    return response.data
   }
 } 

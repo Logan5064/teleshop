@@ -6,15 +6,8 @@ import { BlockData, GlobalBackgroundSettings } from '@/types/blocks';
 
 // ============ НОВЫЕ БЛОКИ из @blocks/ ============
 
-// 📱 НОВЫЕ МЕНЮ (6 блоков) ✅
-import { 
-  FloatingMenu, 
-  WaveMenu, 
-  SegmentedMenu, 
-  AnimatedMenu, 
-  ShadowMenu, 
-  GlowMenu 
-} from '@blocks/menus';
+// 📱 МЕНЮ УБРАНЫ - теперь меню управляются через page_settings
+// import { ... } from '@blocks/menus';
 
 // 🎁 НОВЫЕ СКИДКИ (6 блоков) ✅  
 import {
@@ -42,6 +35,11 @@ import {
   StackSlider,
   FadeSlider
 } from '@blocks/sliders';
+
+// 📞 НОВЫЕ КОНТАКТЫ (1 блок) ✅
+import {
+  ContactsBlock
+} from '@blocks/contacts';
 
 // ============ СТАРЫЕ БЛОКИ (пока оставляем) ============
 import { 
@@ -85,97 +83,14 @@ export default function BlockRenderer({
     ];
 
     switch (block.type) {
-      // ============ НОВЫЕ МЕНЮ (6 блоков) ✅ ============
-      case 'floating-menu':
-        return (
-          <div className="p-4">
-            <FloatingMenu 
-              data={{
-                items: (blockData as any).items || defaultMenuItems,
-                selectedIndex: (blockData as any).selectedIndex || 0,
-                primaryColor: (blockData as any).primaryColor,
-                backgroundColor: (blockData as any).backgroundColor
-              }}
-              onItemSelected={(index) => console.log('Menu item selected:', index)}
-            />
-          </div>
-        );
-      
-      case 'wave-menu':
-        return (
-          <div className="p-4">
-            <WaveMenu 
-              data={{
-                items: (blockData as any).items || defaultMenuItems,
-                selectedIndex: (blockData as any).selectedIndex || 0,
-                primaryColor: (blockData as any).primaryColor,
-                waveColor: (blockData as any).waveColor
-              }}
-              onItemSelected={(index) => console.log('Menu item selected:', index)}
-            />
-          </div>
-        );
-      
-      case 'segmented-menu':
-        return (
-          <div className="p-4">
-            <SegmentedMenu 
-              data={{
-                items: (blockData as any).items || defaultMenuItems,
-                selectedIndex: (blockData as any).selectedIndex || 0,
-                primaryColor: (blockData as any).primaryColor,
-                backgroundColor: (blockData as any).backgroundColor
-              }}
-              onItemSelected={(index) => console.log('Menu item selected:', index)}
-            />
-          </div>
-        );
-      
-      case 'animated-menu':
-        return (
-          <div className="p-4">
-            <AnimatedMenu 
-              data={{
-                items: (blockData as any).items || defaultMenuItems,
-                selectedIndex: (blockData as any).selectedIndex || 0,
-                animation: (blockData as any).animation || 'bounce',
-                primaryColor: (blockData as any).primaryColor
-              }}
-              onItemSelected={(index) => console.log('Menu item selected:', index)}
-            />
-          </div>
-        );
-      
-      case 'shadow-menu':
-        return (
-          <div className="p-4">
-            <ShadowMenu 
-              data={{
-                items: (blockData as any).items || defaultMenuItems,
-                selectedIndex: (blockData as any).selectedIndex || 0,
-                primaryColor: (blockData as any).primaryColor,
-                shadowColor: (blockData as any).shadowColor
-              }}
-              onItemSelected={(index) => console.log('Menu item selected:', index)}
-            />
-          </div>
-        );
-      
-      case 'glow-menu':
-        return (
-          <div className="p-4">
-            <GlowMenu 
-              data={{
-                items: (blockData as any).items || defaultMenuItems,
-                selectedIndex: (blockData as any).selectedIndex || 0,
-                animation: (blockData as any).animation || 'pulse',
-                primaryColor: (blockData as any).primaryColor,
-                glowColor: (blockData as any).glowColor
-              }}
-              onItemSelected={(index) => console.log('Menu item selected:', index)}
-            />
-          </div>
-        );
+      // ============ МЕНЮ УБРАНЫ ============ 
+      // Меню теперь управляются через page_settings, а не как блоки
+      // case 'floating-menu': ...
+      // case 'wave-menu': ...
+      // case 'segmented-menu': ...
+      // case 'animated-menu': ...
+      // case 'shadow-menu': ...
+      // case 'glow-menu': ...
 
       // ============ СТАРЫЕ БЛОКИ СКИДОК (пока оставляем) ============
       case 'percentage-banner':
@@ -513,6 +428,30 @@ export default function BlockRenderer({
               }}
               onSlideChange={(index) => console.log('Slide changed:', index)}
               onTap={() => console.log('Fade slider clicked')}
+            />
+          </div>
+        );
+
+      // ============ НОВЫЕ КОНТАКТЫ (1 блок) ✅ ============
+      case 'basic-contacts':
+        return (
+          <div className="p-4">
+            <ContactsBlock 
+              data={{
+                title: (blockData as any).title || 'Контакты',
+                phone: (blockData as any).phone || '+7 (999) 123-45-67',
+                email: (blockData as any).email || 'info@example.com',
+                address: (blockData as any).address || 'г. Москва, ул. Примерная, д. 123',
+                workingHours: (blockData as any).workingHours || 'Пн-Пт: 9:00-18:00',
+                primaryColor: (blockData as any).primaryColor || '#3B82F6',
+                secondaryColor: (blockData as any).secondaryColor || '#60A5FA',
+                showTitle: (blockData as any).showTitle !== false,
+                showPhone: (blockData as any).showPhone !== false,
+                showEmail: (blockData as any).showEmail !== false,
+                showAddress: (blockData as any).showAddress !== false,
+                showWorkingHours: (blockData as any).showWorkingHours !== false
+              }}
+              onTap={() => console.log('Contacts block clicked')}
             />
           </div>
         );

@@ -1,0 +1,1 @@
+export { default as InterfaceIcons, InterfaceIconsList } from './InterfaceIcons';

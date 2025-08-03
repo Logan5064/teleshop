@@ -12,6 +12,57 @@ const getBackendUrl = () => {
   return 'http://localhost:8000';
 };
 
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const cookieStore = cookies();
+    const sessionToken = cookieStore.get('session_token')?.value;
+    const categoryId = params.id;
+    
+    if (!sessionToken) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+    
+    const backendUrl = getBackendUrl();
+    console.log('🔧 Categories GET API: Using backend URL:', backendUrl);
+    
+    const response = await fetch(
+      `${backendUrl}/secure/categories/${categoryId}`,
+      {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${sessionToken}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('Backend error:', response.status, errorText);
+      return NextResponse.json(
+        { error: 'Backend error', details: errorText },
+        { status: response.status }
+      );
+    }
+
+    const data = await response.json();
+    return NextResponse.json(data);
+    
+  } catch (error) {
+    console.error('Categories API error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}
+
 export async function PUT(
   request: NextRequest,
   { params }: { params: { id: string } }

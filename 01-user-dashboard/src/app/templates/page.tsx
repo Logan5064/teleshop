@@ -12,6 +12,7 @@ import {
 } from '@heroicons/react/24/outline'
 import Sidebar from '@/components/Sidebar'
 import { useRouter } from 'next/navigation'
+import { getApiUrl } from '@/lib/config'
 
 interface Template {
   id: number
@@ -40,7 +41,7 @@ export default function TemplatesPage() {
       
       console.log('🔄 Загружаем шаблоны...')
       
-      const response = await fetch('http://localhost:8000/secure/constructor/templates', {
+      const response = await fetch(`${getApiUrl()}/secure/constructor/templates`, {
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
@@ -70,7 +71,7 @@ export default function TemplatesPage() {
       console.log('🎨 Применяем шаблон к боту:', template.id)
       
       // Получаем список ботов пользователя
-      const botsResponse = await fetch('http://localhost:8000/secure/bots', {
+      const botsResponse = await fetch(`${getApiUrl()}/secure/bots`, {
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
@@ -92,7 +93,7 @@ export default function TemplatesPage() {
       const selectedBot = bots[0]
       
       // Применяем шаблон к боту
-      const applyResponse = await fetch(`http://localhost:8000/secure/constructor/templates/${template.id}/apply/${selectedBot.id}`, {
+      const applyResponse = await fetch(`${getApiUrl()}/secure/constructor/templates/${template.id}/apply/${selectedBot.id}`, {
         method: 'POST',
         credentials: 'include',
         headers: {

@@ -3,10 +3,9 @@ import { BlockData } from '@/types/blocks';
 
 interface UseDragDropProps {
   onBlockDrop: (blockType: string) => void;
-  onBottomMenuSet: (menuBlock: BlockData) => void;
 }
 
-export const useDragDrop = ({ onBlockDrop, onBottomMenuSet }: UseDragDropProps) => {
+export const useDragDrop = ({ onBlockDrop }: UseDragDropProps) => {
   const [isDragOver, setIsDragOver] = useState(false);
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -43,22 +42,9 @@ export const useDragDrop = ({ onBlockDrop, onBottomMenuSet }: UseDragDropProps) 
     const blockType = e.dataTransfer.getData('text/plain');
     if (!blockType) return;
     
-    // Список типов меню
-    const menuTypes = ['floating-menu', 'wave-menu', 'segmented-menu', 'animated-menu', 'shadow-menu', 'glow-menu'];
-    
-    if (menuTypes.includes(blockType)) {
-      // Если это меню - заменяем bottomMenu
-      const newMenuBlock: BlockData = {
-        id: `menu-${Date.now()}`,
-        type: blockType as any,
-        data: {}, // Будет заполнено дефолтными данными
-        order: 0 // Добавляем обязательное поле order
-      };
-      onBottomMenuSet(newMenuBlock);
-    } else {
-      // Обычные блоки добавляем в список
-      onBlockDrop(blockType);
-    }
+    // Все блоки (включая меню) добавляем через onBlockDrop
+    // Логика замены меню будет в useBlocksManager
+    onBlockDrop(blockType);
   };
 
   return {

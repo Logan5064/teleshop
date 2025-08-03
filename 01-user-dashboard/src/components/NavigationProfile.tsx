@@ -41,7 +41,7 @@ export const NavigationProfile = () => {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const response = await fetch('/api/auth/me')
+                 const response = await fetch('/api/user/me', { credentials: 'include' })
         if (response.ok) {
           const data = await response.json()
           setUserData(data)

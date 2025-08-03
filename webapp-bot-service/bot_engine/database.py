@@ -150,7 +150,7 @@ class BotDatabase:
         """Получает информацию о магазине"""
         try:
             shop_query = text("""
-                SELECT id, name, description, bot_username, created_at, updated_at
+                SELECT id, name, description, bot_username, bot_settings, created_at, updated_at
                 FROM shops 
                 WHERE id = :shop_id
             """)
@@ -164,6 +164,7 @@ class BotDatabase:
                     "name": shop.name,
                     "description": shop.description,
                     "bot_username": shop.bot_username,
+                    "bot_settings": shop.bot_settings,
                     "created_at": shop.created_at,
                     "updated_at": shop.updated_at
                 }

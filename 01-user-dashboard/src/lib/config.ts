@@ -11,7 +11,11 @@ const isDockerByHostname = typeof window === 'undefined' &&
    // Дополнительная проверка - если мы внутри Docker контейнера, обычно есть /.dockerenv
    require('fs').existsSync('/.dockerenv'));
 
-const isDocker = isDockerByEnv || isDockerByHostname;
+// Проверка по домену для client-side
+const isDockerByDomain = typeof window !== 'undefined' && 
+  (window.location.hostname === 'agorum.ru' || window.location.hostname.includes('agorum'));
+
+const isDocker = isDockerByEnv || isDockerByHostname || isDockerByDomain;
 
 // Определяем где мы выполняемся - на сервере или в браузере
 const isServerSide = typeof window === 'undefined';
@@ -22,6 +26,7 @@ if (process.env.NODE_ENV === 'development') {
     isRealProduction,
     isDockerByEnv,
     isDockerByHostname,
+    isDockerByDomain,
     isDocker,
     isServerSide,
     NEXT_PUBLIC_DEPLOYMENT_TARGET: process.env.NEXT_PUBLIC_DEPLOYMENT_TARGET,
@@ -37,8 +42,8 @@ const getApiUrl = () => {
   }
   
   if (isDocker) {
-    // В Docker: server-side использует имя контейнера, client-side - localhost
-    const url = isServerSide ? 'http://teleshop-backend:8000' : 'http://localhost:8000';
+    // В Docker: server-side использует имя контейнера, client-side - через домен с HTTPS
+    const url = isServerSide ? 'http://teleshop-backend:8000' : 'https://agorum.ru/api';
     if (process.env.NODE_ENV === 'development') {
       console.log(`🐳 Docker mode: ${isServerSide ? 'server-side' : 'client-side'} using ${url}`);
     }
@@ -60,8 +65,8 @@ const getWebappBotServiceUrl = () => {
   }
   
   if (isDocker) {
-    // В Docker: server-side использует имя контейнера, client-side - localhost
-    const url = isServerSide ? 'http://teleshop-webapp-bot-dev:8001' : 'http://localhost:8001';
+    // В Docker: server-side использует имя контейнера, client-side - через домен с HTTPS
+    const url = isServerSide ? 'http://teleshop-webapp-bot-dev:8001' : 'https://agorum.ru/bot';
     if (process.env.NODE_ENV === 'development') {
       console.log(`🤖 WebApp-Bot Service: ${isServerSide ? 'server-side' : 'client-side'} using ${url}`);
     }

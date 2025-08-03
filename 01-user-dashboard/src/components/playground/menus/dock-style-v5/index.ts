@@ -1,0 +1,1 @@
+export { default as DockStyleV5 } from './DockStyleV5';

@@ -780,24 +780,37 @@
 } 
 
 /* Стили для прозрачности блоков при глобальном фоне */
-.telegram-screen.has-global-background .preview-block {
+/* ОТКЛЮЧЕНО: .telegram-screen.has-global-background .preview-block {
   background-color: transparent !important;
-}
+} */
 
-.telegram-screen.has-global-background .bg-white {
+/* ОТКЛЮЧЕНО: .telegram-screen.has-global-background .bg-white {
   background-color: transparent !important;
-}
+} */
 
-.telegram-screen.has-global-background [style*="backgroundColor"] {
-  background-color: transparent !important;
-}
+/* УДАЛЕНО: .telegram-screen.has-global-background [style*="backgroundColor"] 
+   Этот селектор агрессивно убивал все backgroundColor у блоков! */
 
-/* Делаем блоки полупрозрачными чтобы фон просвечивал */
-.telegram-screen.has-global-background .preview-block {
+/* ОТКЛЮЧЕНО: Делаем блоки полупрозрачными чтобы фон просвечивал */
+.telegram-screen-DISABLED.has-global-background .preview-block {
   background-color: rgba(255, 255, 255, 0.1) !important;
   backdrop-filter: blur(1px);
   border: 1px solid rgba(255, 255, 255, 0.2);
 } 
+
+/* Bottom Menu Container - постоянный контейнер для меню */
+.bottom-menu-container {
+  /* Гарантируем прозрачность */
+  background: transparent !important;
+  background-color: transparent !important;
+  
+  /* Убираем любые границы */
+  border: none !important;
+  box-shadow: none !important;
+  
+  /* Для отладки - можно раскомментировать */
+  /* border: 1px solid red !important; */
+}
 
 /* Bottom Navigation Styles - для фиксированного меню как в реальных приложениях */
 .bottom-navigation-menu {
@@ -826,6 +839,46 @@
 /* Убираем лишние скругления для full-width меню */
 .bottom-navigation-menu > div {
   border-radius: 0 !important;
+}
+
+/* 🌊 WAVE MENU - Адаптация под SSR размеры */
+.bottom-navigation-menu .wave-menu {
+  margin: 0 !important;
+  padding: 5px 16px 5px !important;  /* Как в SSR */
+  border-radius: 0 !important;
+  background: #8B5CF6 !important;    /* Фиолетовый как в SSR */
+}
+
+.bottom-navigation-menu .wave-menu > div:first-child {
+  padding: 0 !important; /* Убираем внутренний padding контейнера */
+}
+
+.bottom-navigation-menu .wave-menu > div:last-child {
+  gap: 0 !important; /* Убираем gap между пунктами */
+}
+
+.bottom-navigation-menu .wave-menu .menu-item,
+.bottom-navigation-menu .wave-menu > div > div {
+  padding: 9px 8px !important;        /* Как в SSR: 9px */
+  gap: 3.6px !important;              /* Маленький gap как в SSR */
+}
+
+/* Иконки - размер как в SSR */
+.bottom-navigation-menu .wave-menu .menu-item > div:first-child,
+.bottom-navigation-menu .wave-menu > div > div > div:first-child {
+  font-size: 21.6px !important;       /* Как в SSR */
+}
+
+/* Текст - размер как в SSR */
+.bottom-navigation-menu .wave-menu .menu-item > span,
+.bottom-navigation-menu .wave-menu > div > div > span {
+  font-size: 10.8px !important;       /* Как в SSR */
+  color: white !important;            /* Белый текст */
+}
+
+/* Волновая полоска - меньше */
+.bottom-navigation-menu .wave-menu > div[style*="height: 4px"] {
+  height: 2px !important;             /* Тоньше полоска */
 }
 
 /* Улучшение видимости в dark mode */

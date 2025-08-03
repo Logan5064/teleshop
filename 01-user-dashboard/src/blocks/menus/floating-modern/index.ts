@@ -1,0 +1,1 @@
+export { FloatingModern, type FloatingModernData, type FloatingModernProps } from './FloatingModern'

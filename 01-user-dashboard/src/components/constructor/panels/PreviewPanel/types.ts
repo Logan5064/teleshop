@@ -18,15 +18,13 @@ export interface PreviewPanelProps {
   onBlockDuplicate: (index: number) => void;
   onBlockDrop: (blockType: string) => void;
   globalBackground?: GlobalBackgroundSettings;
-  // Новые пропсы для единственного меню
-  bottomMenu?: BlockData | null;
-  onBottomMenuSet: (menuBlock: BlockData) => void;
-  onBottomMenuDelete: () => void;
   // 📱 НОВЫЕ ПРОПСЫ ДЛЯ ИНЛАЙН ПРЕВЬЮ
   activeTab?: SettingsTabType;
+  onTabChange?: (tab: SettingsTabType) => void;
   inlineMessageText?: string;
   inlineButtons?: InlineButton[];
   selectedInlineItem?: string | null;
+  buttonsPerRow?: number;
   onInlineButtonClick?: (buttonId: string) => void;
   onInlineMessageClick?: () => void;
   // 📱 НОВЫЕ ПРОПСЫ ДЛЯ СТРАНИЦЫ ТОВАРА
@@ -40,6 +38,16 @@ export interface PreviewPanelProps {
   buttonText?: string;
   buttonStyle?: 'primary' | 'secondary' | 'outline';
   designStyle?: 'classic' | 'minimal' | 'card' | 'premium' | 'dark-modern'; // Новый проп для дизайна
+  // Page Settings (меню и другие настройки страниц)
+  pageSettings?: {
+    menu?: {
+      enabled: boolean;
+      type: string;
+      items: any[];
+      design: any;
+    };
+    [key: string]: any;
+  };
   
   // 🛒 НОВЫЕ ПРОПСЫ ДЛЯ КОРЗИНЫ
   cartStyle?: 'sidebar' | 'modal';
@@ -107,6 +115,16 @@ export interface PhoneFrameProps {
   onDragEnter: (e: React.DragEvent) => void;
   onDragLeave: (e: React.DragEvent) => void;
   onDrop: (e: React.DragEvent) => void;
+  // Page Settings (меню и другие настройки страниц)
+  pageSettings?: {
+    menu?: {
+      enabled: boolean;
+      type: string;
+      items: any[];
+      design: any;
+    };
+    [key: string]: any;
+  };
 }
 
 export interface PreviewModesProps {
@@ -115,6 +133,7 @@ export interface PreviewModesProps {
   inlineMessageText?: string;
   inlineButtons?: InlineButton[];
   selectedBot?: any;
+  buttonsPerRow?: number;
   // Страница товара
   selectedProduct?: any;
   showGallery?: boolean;
@@ -163,12 +182,11 @@ export interface PreviewModesProps {
   categoriesSortBy?: 'name' | 'count' | 'custom';
   categories?: CategoryItem[];
   shopId?: number;
+  // Меню
+  menuType?: 'floating-menu' | 'wave-menu' | 'segmented-menu' | 'animated-menu' | 'shadow-menu' | 'glow-menu';
+  menuItems?: any[];
+  menuDesign?: any;
+  menuSelectedIndex?: number;
 }
 
-export interface BottomMenuProps {
-  bottomMenu?: BlockData | null;
-  onBottomMenuSet: (menuBlock: BlockData) => void;
-  onBottomMenuDelete: () => void;
-  selectedMenuIndex: number;
-  setSelectedMenuIndex: (index: number) => void;
-} 
+ 

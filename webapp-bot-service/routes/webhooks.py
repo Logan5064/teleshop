@@ -22,8 +22,18 @@ async def telegram_webhook(
     Перенаправляет обновления в соответствующий экземпляр бота
     """
     try:
-        # Получаем JSON данные от Telegram
-        update_data = await request.json()
+        # Получаем raw данные для отладки
+        raw_body = await request.body()
+        logger.debug(f"📨 Raw webhook body для магазина {shop_id}: {raw_body}")
+        
+        # Парсим JSON из raw данных
+        try:
+            import json
+            update_data = json.loads(raw_body.decode('utf-8'))
+        except Exception as json_error:
+            logger.error(f"❌ Ошибка парсинга JSON для магазина {shop_id}: {json_error}")
+            logger.error(f"Raw body: {raw_body.decode('utf-8', errors='ignore')}")
+            raise HTTPException(status_code=400, detail=f"Invalid JSON: {json_error}")
         
         logger.debug(f"📨 Получен webhook для магазина {shop_id}: {update_data}")
         

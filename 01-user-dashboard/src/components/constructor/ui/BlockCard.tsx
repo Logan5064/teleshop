@@ -14,7 +14,7 @@ interface BlockCardProps {
   name: string
   description: string
   icon: IconName
-  category: 'discounts' | 'menus' | 'categories' | 'sliders'
+  category: 'discounts' | 'menus' | 'categories' | 'sliders' | 'contacts'
   onAdd: () => void
   onDragStart?: (e: React.DragEvent) => void
   onDragEnd?: () => void
@@ -43,6 +43,11 @@ const CATEGORY_COLORS = {
     gradient: 'from-purple-500 to-purple-600',
     bg: 'bg-purple-50',
     text: 'text-purple-700'
+  },
+  contacts: {
+    gradient: 'from-indigo-500 to-indigo-600',
+    bg: 'bg-indigo-50',
+    text: 'text-indigo-700'
   }
 }
 
@@ -63,7 +68,7 @@ export const BlockCard: React.FC<BlockCardProps> = ({
   return (
     <motion.div
       draggable
-      onDragStart={onDragStart}
+      onDragStart={onDragStart as any}
       onDragEnd={onDragEnd}
       onClick={onAdd}
       whileHover={{ scale: 1.02 }}

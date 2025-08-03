@@ -130,9 +130,9 @@ export function useCategories({ shopId }: UseCategoriesProps): UseCategoriesRetu
       setIsLoading(true);
       console.log(`✅✅✅ SYNC SCRIPT ACTIVE! - Загружаем дерево категорий для магазина ${shopId}`);
       
-      // Загружаем только дерево категорий
-      const treeResponse = await fetch(`${API_CONFIG.SECURE_URL}/categories/tree?shop_id=${shopId}`, {
-        credentials: 'include',
+      // Используем публичный API для загрузки категорий
+      const treeResponse = await fetch(`http://localhost:8000/api/public/categories/${shopId}`, {
+        method: 'GET',
       });
       
       if (!treeResponse.ok) {
@@ -264,7 +264,7 @@ export function useCategories({ shopId }: UseCategoriesProps): UseCategoriesRetu
         is_active: true,
       };
 
-      const response = await fetch(`${API_CONFIG.SECURE_URL}/categories`, {
+      const response = await fetch(`/api/categories`, {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -334,7 +334,7 @@ export function useCategories({ shopId }: UseCategoriesProps): UseCategoriesRetu
     try {
       setError(null);
       
-      const response = await fetch(`${API_CONFIG.SECURE_URL}/categories/${categoryId}`, {
+      const response = await fetch(`/api/categories/${categoryId}`, {
         method: 'DELETE',
         credentials: 'include',
       });
@@ -361,7 +361,7 @@ export function useCategories({ shopId }: UseCategoriesProps): UseCategoriesRetu
     try {
       setError(null);
       
-      const response = await fetch(`${API_CONFIG.SECURE_URL}/categories/${categoryId}`, {
+      const response = await fetch(`/api/categories/${categoryId}`, {
         method: 'PUT',
         credentials: 'include',
         headers: {
